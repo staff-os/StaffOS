@@ -72,7 +72,7 @@ CI 还会检查 PR 标题格式（`<type>(<scope>): <中文描述>`）、提交�
 <type>(<scope>): <中文描述>
 ```
 
-- **type**: feat / fix / docs / style / refactor / perf / test / chore
+- **type**: feat / fix / docs / style / refactor / perf / test / chore / revert / build
 - **scope**: 可选，如 frontend、backend、deploy、instance 等
 - **描述**: 使用中文，50 字符内
 
@@ -81,7 +81,7 @@ CI 还会检查 PR 标题格式（`<type>(<scope>): <中文描述>`）、提交�
 ```
 feat(instance): 实例列表新增搜索功能
 fix(deploy): 修复部署超时未清理资源的问题
-docs: 更新后端架构设计文档
+docs: 更新后端模块设计文档
 ```
 
 ## 代码规范
@@ -91,7 +91,7 @@ docs: 更新后端架构设计文档
 - 数据删除使用软删除（`deleted_at` 字段），禁止物理删除
 - Docker 镜像构建必须指定 `--platform linux/amd64`
 
-完整规范参见 [AGENTS.md](AGENTS.md)。
+完整规范参见 [AGENTS.md](AGENTS.md)，各类文档的入口见[文档索引](docs/README.md)。
 
 ## Issue 规范
 
