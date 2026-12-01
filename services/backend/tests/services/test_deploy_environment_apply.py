@@ -135,7 +135,7 @@ async def test_explicit_dedicated_beats_environment_isolation(patch_env):
 
 @pytest.mark.asyncio
 async def test_self_hosted_environment_touches_nothing(patch_env):
-    patch_env["config"] = parse_config({"type": "self_hosted", "runtime": "dataagent"})
+    patch_env["config"] = parse_config({"type": "self_hosted", "runtime": "qwenpaw"})
     req = _req(environment_id="env-1", cpu_limit="9000m", storage_size="123Gi")
     await deploy_service._apply_environment_to_request(req, object())
     assert req.cpu_limit == "9000m"

@@ -164,7 +164,7 @@ class RuntimeConfigAdapter(ABC):
         与 ``None`` 不是一回事，不要合并。
 
         ``workspace_id`` / ``session_id`` 只有按会话组织命令的引擎用得上
-        （DataAgent 的技能命令依赖会话的 workDir）。
+        （例如技能命令依赖会话工作目录的引擎）。
         """
         return None
 
@@ -738,162 +738,6 @@ class QwenPawConfigAdapter(RuntimeConfigAdapter):
         return {reverse_map.get(k, k): v for k, v in native.items()}
 
 
-class DataAgentConfigAdapter(RuntimeConfigAdapter):
-    """DataAgent：渠道配置即 ``adapters.json``，与 IM Adapter 共用一份文件。
-
-    平台自己的 tunnel 接入写在保留节 ``staffos`` 下（由镜像 entrypoint 的注入
-    脚本维护），不在渠道管理 UI 里展示，也不会被 UI 的全量写入抹掉。
-
-    IM 渠道由镜像 entrypoint 按本文件里的 ``enabled`` 拉起对应的 adapter 进程
-    （``bun run /app/adapters/<id>/index.ts``），见 artifacts/dataagent-image。
-    **``enabled`` 是平台自己的约定字段**——上游的 ``adapters/common/config.ts``
-    压根不读它，adapter 一旦被拉起就按配置连上去。所以「关掉一个渠道」的语义是
-    「下次重启不再拉起它」，改完要重启容器才生效。
-
-    微信那个 adapter 连的是「微信对话开放平台」（ilinkai.weixin.qq.com），
-    与平台渠道注册表里的 ``wecom``（企业微信）不是一回事，暂不接。
-    """
-
-    _CONFIG_REL = ".data-agent/adapters.json"
-    _SUPPORTED_CHANNELS = ["feishu", "dingtalk"]
-    #: adapter 自己在运行期写回配置文件的字段，平台只搬运、不展示也不覆盖。
-    #:
-    #: ``pairedUsers`` 是 IM 用户发配对码之后由 adapter 追加进来的
-    #: （``adapters/common/pairing.ts``）。渠道 UI 是全量写入，不把它摘出来单独
-    #: 保留的话，用户在后台改一次任意字段就会把所有已配对用户抹掉，那些人下一条
-    #: 消息就被挡在门外了。
-    _RUNTIME_STATE_KEYS = ("pairedUsers",)
-
-    async def read_config(self, fs: RemoteFS) -> dict | None:
-        raw = await fs.read_text(self._CONFIG_REL)
-        if raw is None:
-            return None
-        if not raw.strip():
-            return {}
-        try:
-            data = json.loads(raw)
-        except json.JSONDecodeError as e:
-            raise ValueError(f"dataagent adapters.json 格式无法解析: {e}") from e
-        if not isinstance(data, dict):
-            raise ValueError("dataagent adapters.json 根节点必须为对象")
-        return data
-
-    async def write_config(self, fs: RemoteFS, data: dict) -> None:
-        await fs.write_text(
-            self._CONFIG_REL,
-            json.dumps(data, indent=2, ensure_ascii=False),
-        )
-
-    def extract_channels(self, config: dict) -> dict:
-        return {
-            cid: {
-                k: v for k, v in cfg.items() if k not in self._RUNTIME_STATE_KEYS
-            }
-            for cid, cfg in config.items()
-            if cid in self._SUPPORTED_CHANNELS and isinstance(cfg, dict)
-        }
-
-    def merge_channels(self, config: dict, channels: dict) -> dict:
-        updated = copy.deepcopy(config)
-        # 先清掉受管渠道，再写回本次的全量——UI 里删掉的渠道要真的消失。
-        # 保留节与非渠道键（serverUrl / pairing 等）不在清理范围内。
-        previous = {
-            cid: cfg for cid, cfg in updated.items()
-            if cid in self._SUPPORTED_CHANNELS and isinstance(cfg, dict)
-        }
-        for cid in self._SUPPORTED_CHANNELS:
-            updated.pop(cid, None)
-
-        for cid, channel_config in channels.items():
-            if cid not in self._SUPPORTED_CHANNELS or not isinstance(channel_config, dict):
-                continue
-            entry = copy.deepcopy(channel_config)
-            entry.setdefault("enabled", True)
-            # adapter 自己写回来的运行期状态原样带过来。渠道被删掉再重建时不带
-            # ——那时 previous 里已经没有它了，配对关系跟着渠道一起消失才对。
-            for key in self._RUNTIME_STATE_KEYS:
-                if key in previous.get(cid, {}):
-                    entry[key] = copy.deepcopy(previous[cid][key])
-            updated[cid] = entry
-        return updated
-
-    async def restart(self, instance: Instance, db: AsyncSession) -> dict:
-        return await _restart_container(instance, db)
-    # write_llm_config 不覆写：凭证意图文件由 sync_llm_config 那条路统一写，
-    # 「刚落库就写一遍」对 DataAgent 没有对应动作，走基类的跳过即可。
-
-    async def sync_llm_config(self, instance, db, *, restart_runtime_after_write) -> None:
-        from app.services.llm_config_service import sync_dataagent_llm_config
-        await sync_dataagent_llm_config(
-            instance, db, restart_runtime_after_write=restart_runtime_after_write,
-        )
-
-    async def purge_llm_credentials(self, instance, db) -> None:
-        from app.services.llm_config_service import _purge_dataagent_credentials
-        await _purge_dataagent_credentials(instance, db)
-
-    async def clear_workspace_session(self, fs, workspace_id, agent_key=None) -> None:
-        from app.services.dataagent_session import clear_workspace_session
-        await clear_workspace_session(fs, workspace_id)
-
-    # 不挂 list_slash_commands —— DataAgent 的斜杠命令**只在 WebSocket 客户端通路上
-    # 生效**：`handleUserMessage` 里的 `getDesktopSlashCommand` 是 desktop / H5 直连 WS
-    # 时才走到的，平台的 staffos adapter 走的是另一条路，不经过它
-    # （dataagent/src/server/ws/handler.ts:380）。
-    #
-    # 它确实有 `GET /api/sessions/{id}/slash-commands`，但那是**给客户端填菜单**用的：
-    # 清单由 CLI 在 init 时上报、服务端只做缓存转发（同文件 :1553），执行在客户端那一侧。
-    # 平台照着列出来再原样发过去，命令会被当普通文本喂给模型——实测正是如此，模型自己
-    # 回了一句「/clear 是 CLI 内置命令，由客户端直接处理」。
-    #
-    # 所以 DataAgent 走平台兜底：技能展开成中文指令，动作命令由前端就地执行。
-
-    def strip_tunnel_identity(self, config: dict) -> None:
-        """隧道身份写在 adapters.json 的 ``staffos`` 节。
-
-        镜像 entrypoint 下次启动会用副本自己的环境变量覆盖，但不能只指望它——
-        恢复到一个不重启的实例上时那条路不会走到。
-        """
-        entry = config.get("staffos")
-        if not isinstance(entry, dict):
-            return
-        for key in ("instanceId", "token", "apiUrl", "tunnelUrl", "workspaceId"):
-            entry.pop(key, None)
-
-
-    def supported_channels(self) -> list[str]:
-        return list(self._SUPPORTED_CHANNELS)
-
-    def translate_to_runtime(self, canonical: dict, channel_id: str) -> dict:
-        from app.services.unified_channel_schema import UNIFIED_CHANNEL_REGISTRY
-
-        defn = UNIFIED_CHANNEL_REGISTRY.get(channel_id)
-        if not defn:
-            return canonical
-        result: dict = {}
-        for field_def in defn.fields:
-            runtime_key = field_def.runtime_key.get("dataagent")
-            if runtime_key and field_def.key in canonical:
-                result[runtime_key] = canonical[field_def.key]
-        for k, v in canonical.items():
-            if not any(f.key == k for f in defn.fields):
-                result[k] = v
-        return result
-
-    def translate_from_runtime(self, native: dict, channel_id: str) -> dict:
-        from app.services.unified_channel_schema import UNIFIED_CHANNEL_REGISTRY
-
-        defn = UNIFIED_CHANNEL_REGISTRY.get(channel_id)
-        if not defn:
-            return native
-        reverse_map: dict[str, str] = {}
-        for field_def in defn.fields:
-            runtime_key = field_def.runtime_key.get("dataagent")
-            if runtime_key:
-                reverse_map[runtime_key] = field_def.key
-        return {reverse_map.get(k, k): v for k, v in native.items()}
-
-
 async def _restart_container(instance: Instance, db: AsyncSession) -> dict:
     """Generic container restart (SIGTERM + wait)."""
     if instance.compute_provider == "docker":
@@ -947,7 +791,6 @@ _ADAPTERS: dict[str, RuntimeConfigAdapter] = {
     "openclaw": OpenClawConfigAdapter(),
     "hermes": HermesConfigAdapter(),
     "qwenpaw": QwenPawConfigAdapter(),
-    "dataagent": DataAgentConfigAdapter(),
 }
 
 

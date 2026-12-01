@@ -34,7 +34,7 @@ async def test_pod_write_sets_umask_and_chmod():
     k8s = _FakeK8s()
     fs = PodFS(k8s, "ns", "pod", "c")
 
-    await fs.write_text(".data-agent/staffos/provider.json", "{}", mode=0o600)
+    await fs.write_text(".qwenpaw/.secret/providers/custom/a.json", "{}", mode=0o600)
 
     write_cmd = " ".join(k8s.commands[0])
     # umask 管新建的文件，chmod 管已经存在的那个 —— 两个都要。
@@ -66,13 +66,13 @@ def docker_fs(tmp_path, monkeypatch):
     from app.services import docker_constants
 
     monkeypatch.setattr(docker_constants, "DOCKER_DATA_DIR", tmp_path, raising=True)
-    return DockerFS("slug", home_prefix=".data-agent")
+    return DockerFS("slug", home_prefix=".qwenpaw")
 
 
 @pytest.mark.skipif(os.name != "posix", reason="chmod 语义只在 POSIX 上成立")
 @pytest.mark.asyncio
 async def test_docker_write_creates_the_file_already_locked_down(docker_fs):
-    rel = ".data-agent/staffos/provider.json"
+    rel = ".qwenpaw/.secret/providers/custom/a.json"
 
     await docker_fs.write_text(rel, '{"apiKey": "x"}', mode=0o600)
 
@@ -85,7 +85,7 @@ async def test_docker_write_creates_the_file_already_locked_down(docker_fs):
 @pytest.mark.asyncio
 async def test_docker_write_tightens_an_existing_wide_open_file(docker_fs):
     """升级路径：文件是老版本平台以 0644 写下的，重写时要收紧。"""
-    rel = ".data-agent/staffos/provider.json"
+    rel = ".qwenpaw/.secret/providers/custom/a.json"
     await docker_fs.write_text(rel, "{}")
     p = docker_fs.host_path(rel)
     os.chmod(p, 0o644)
@@ -97,6 +97,6 @@ async def test_docker_write_tightens_an_existing_wide_open_file(docker_fs):
 
 @pytest.mark.asyncio
 async def test_docker_write_without_mode_keeps_default_behaviour(docker_fs):
-    await docker_fs.write_text(".data-agent/adapters.json", "{}")
+    await docker_fs.write_text(".qwenpaw/config.json", "{}")
 
-    assert docker_fs.host_path(".data-agent/adapters.json").exists()
+    assert docker_fs.host_path(".qwenpaw/config.json").exists()

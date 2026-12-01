@@ -17,8 +17,8 @@
 1. 平台侧的 ``approval-channel`` 安全插件，在工具调用出隧道之前拦。对所有引擎都
    适用，但默认不加载（见 ``settings.SECURITY_PLUGINS``）。
 2. 下发给引擎自己执行（``sync_policy_to_engine``）。只有配置位放得下策略的引擎
-   支持——目前只有 dataagent。好处是引擎内部发起的调用（子智能体、引擎自带的定时
-   任务）同样受约束，那些根本不经过平台。
+   支持——目前内置引擎都没有实现。好处是引擎内部发起的调用（子智能体、引擎自带的
+   定时任务）同样受约束，那些根本不经过平台。
 
 两条都没有时，策略只是一份声明。``effective_permissions`` 的 ``enforced`` 会如实
 说明当前是哪种情况。
@@ -160,7 +160,7 @@ async def sync_policy_to_engine(
 def engine_enforces_policy(instance: Instance) -> bool:
     """这个实例的引擎认不认下发过去的策略。
 
-    问的是适配器有没有覆写 ``write_permission_policy``，而不是「是不是 dataagent」
+    问的是适配器有没有覆写 ``write_permission_policy``，而不是按引擎名判断
     ——加引擎时只要实现那个方法，这里与 ``enforced`` 都会自动跟上。
     """
     from app.services.runtime.tool_state_adapter import (

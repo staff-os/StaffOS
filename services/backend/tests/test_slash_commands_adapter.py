@@ -8,9 +8,7 @@
   分不清该不该走平台兜底；
 - 引擎不通时降级，**不能**把异常抛到端点上——命令面板是锦上添花，聊天本身还得能用。
 
-**只有 QwenPaw 挂这条通路。** DataAgent 虽然也有清单端点，但它的斜杠命令只在
-WebSocket 客户端通路上执行（``handleUserMessage`` 里的 ``getDesktopSlashCommand``），
-平台的 adapter 不经过那里——照着列出来再发过去，命令会被当普通文本喂给模型。
+**只有 QwenPaw 挂这条通路。**
 """
 
 import pytest
@@ -92,14 +90,11 @@ async def test_qwenpaw_odd_response_is_empty_not_crash(monkeypatch, body) -> Non
 # ── 未接入的引擎 ─────────────────────────────────────────────────────
 
 
-@pytest.mark.parametrize("runtime", ["openclaw", "hermes", "dataagent"])
+@pytest.mark.parametrize("runtime", ["openclaw", "hermes"])
 async def test_engines_without_native_commands_report_none(runtime) -> None:
     """不挂这条通路的引擎一律报 None，工作台据此走平台兜底。
 
-    - openclaw / hermes：没有本地源码可依据，不猜；
-    - dataagent：**有**清单端点，但命令只在 WS 客户端通路上执行，平台 adapter 走的
-      不是那条路。实测把 ``/clear`` 发过去，模型自己回了一句「这是 CLI 内置命令，
-      由客户端直接处理」——它当普通文本收下了。
+    openclaw / hermes 没有本地源码可依据，不猜。
     """
     adapter = get_config_adapter(runtime)
     assert await adapter.list_slash_commands(_FakeFS()) is None

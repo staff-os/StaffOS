@@ -190,7 +190,22 @@ def test_inactive_variants(monkeypatch, value):
     assert tp._enforcement_state(Instance(runtime="openclaw"))["active"] is False
 
 
-def test_dataagent_counts_as_enforced_without_the_platform_chain(monkeypatch):
+def _with_policy_capable_engine(monkeypatch, runtime: str) -> None:
+    """让 ``runtime`` 的工具适配器实现策略下发。内置引擎目前都没有实现，用替身验证。"""
+    from app.services.runtime import tool_state_adapter as tsa
+
+    class _PolicyAdapter(tsa._NoopToolStateAdapter):
+        async def write_permission_policy(self, fs, always_ask, always_allow) -> bool:
+            return True
+
+    real = tsa.tool_state_adapter_for
+    monkeypatch.setattr(
+        tsa, "tool_state_adapter_for",
+        lambda rt, agent_key=None: _PolicyAdapter() if rt == runtime else real(rt, agent_key),
+    )
+
+
+def test_engine_enforcement_counts_without_the_platform_chain(monkeypatch):
     """引擎自己执行策略时，enforced 不该报「没人执行」。
 
     引擎那条路比平台链多管一块：引擎内部发起的调用（子智能体、引擎自带的定时任务）
@@ -199,16 +214,18 @@ def test_dataagent_counts_as_enforced_without_the_platform_chain(monkeypatch):
     from app.core.config import settings
 
     monkeypatch.setattr(settings, "SECURITY_PLUGINS", "", raising=False)
-    state = tp._enforcement_state(Instance(runtime="dataagent"))
+    _with_policy_capable_engine(monkeypatch, "policy-engine")
+    state = tp._enforcement_state(Instance(runtime="policy-engine"))
     assert state["active"] is True
     assert state["engine"] is True and state["platform_chain"] is False
 
 
 # ── 下发给引擎执行 ──────────────────────────────────────────
 
-def test_engine_enforcement_is_per_runtime():
-    """问的是适配器有没有实现策略下发，不是「是不是 dataagent」。"""
-    assert tp.engine_enforces_policy(Instance(runtime="dataagent")) is True
+def test_engine_enforcement_is_per_runtime(monkeypatch):
+    """问的是适配器有没有实现策略下发，不是按引擎名判断。"""
+    _with_policy_capable_engine(monkeypatch, "policy-engine")
+    assert tp.engine_enforces_policy(Instance(runtime="policy-engine")) is True
     assert tp.engine_enforces_policy(Instance(runtime="openclaw")) is False
     assert tp.engine_enforces_policy(Instance(runtime="qwenpaw")) is False
 

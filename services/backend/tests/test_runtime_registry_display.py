@@ -8,5 +8,4 @@ def test_runtime_registry_display_order_and_names():
         ("qwenpaw", "千问智能体引擎", 0),
         ("openclaw", "全能员工引擎", 1),
         ("hermes", "Hermes 员工引擎", 2),
-        ("dataagent", "DataAgent", 3),
     ]

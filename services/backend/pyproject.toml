@@ -213,7 +213,6 @@ id = "skill-install-adapters-independent"
 name = "各引擎技能安装适配器互不导入"
 type = "independence"
 modules = [
-    "app.services.runtime.dataagent_skill_install_adapter",
     "app.services.runtime.hermes_skill_install_adapter",
     "app.services.runtime.noop_skill_install_adapter",
     "app.services.runtime.openclaw_skill_install_adapter",

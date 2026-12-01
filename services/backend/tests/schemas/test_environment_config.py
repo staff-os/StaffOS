@@ -34,7 +34,7 @@ def test_cloud_is_the_default_shape():
 
 
 def test_self_hosted_requires_runtime():
-    cfg = parse_config({"type": "self_hosted", "runtime": "dataagent"})
+    cfg = parse_config({"type": "self_hosted", "runtime": "qwenpaw"})
     assert isinstance(cfg, SelfHostedConfig)
     with pytest.raises(ValidationError):
         parse_config({"type": "self_hosted"})
@@ -173,7 +173,7 @@ def test_all_cidr_allowlist_has_nothing_unenforced():
 def test_self_hosted_enforces_nothing_even_for_cidrs():
     cfg = parse_config({
         "type": "self_hosted",
-        "runtime": "dataagent",
+        "runtime": "qwenpaw",
         "networking": {"type": "limited", "allowed_hosts": ["198.51.100.0/24"]},
     })
     e = describe_enforcement(cfg)
@@ -210,7 +210,7 @@ def test_domain_only_allowlist_does_not_produce_empty_allowlist():
 def test_self_hosted_never_produces_egress_rules():
     cfg = parse_config({
         "type": "self_hosted",
-        "runtime": "dataagent",
+        "runtime": "qwenpaw",
         "networking": {"type": "limited", "allowed_hosts": ["198.51.100.0/24"]},
     })
     assert resolve_egress(cfg) is None

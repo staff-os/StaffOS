@@ -29,7 +29,6 @@ DEFAULT_REGISTRY_CONFIGS: dict[str, str] = {
     "image_registry": "registry.example.com/staffos/staffos-openclaw",
     "image_registry_hermes": "registry.example.com/staffos/staffos-hermes",
     "image_registry_qwenpaw": "registry.example.com/staffos/staffos-qwenpaw",
-    "image_registry_dataagent": "registry.example.com/staffos/staffos-dataagent",
 }
 
 LEGACY_REGISTRY_CONFIGS: dict[str, tuple[str, ...]] = {
@@ -60,17 +59,6 @@ DEFAULT_ENGINE_VERSION_SEEDS: tuple[dict[str, str | bool | None], ...] = (
         "release_notes": (
             "QwenPaw 2.0.1 正式版基线，内置 staffos 目录插件对接平台 tunnel，"
             "作为平台执行器默认引擎版本。"
-        ),
-    },
-    {
-        "runtime": "dataagent",
-        "version": "1.4.8",
-        "image_tag": "v1.4.8",
-        "status": "published",
-        "is_default": True,
-        "release_notes": (
-            "DataAgent1.4.8 基线，派生自上游 data-agent 业务镜像，"
-            "内置 staffos IM Adapter 对接平台 tunnel。"
         ),
     },
 )

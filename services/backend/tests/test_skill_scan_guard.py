@@ -12,7 +12,7 @@ import pytest
 import app.core.deps  # noqa: F401
 from app.services.nfs_mount import DockerFS, SkillScanError
 
-SKILLS_REL = ".data-agent/skills"
+SKILLS_REL = ".openclaw/skills"
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def data_root(tmp_path, monkeypatch):
 
 
 def _fs() -> DockerFS:
-    return DockerFS("inst-1", home_prefix=".data-agent")
+    return DockerFS("inst-1", home_prefix=".openclaw")
 
 
 async def test_missing_data_root_raises(data_root):
@@ -44,7 +44,7 @@ async def test_empty_data_root_raises(data_root):
 async def test_populated_root_without_skills_dir_is_empty(data_root):
     """引擎跑过（数据根有配置）但没装过技能 —— 这才是正常的空结果。"""
     data_root.mkdir(parents=True)
-    (data_root / "dataagent.json").write_text("{}", encoding="utf-8")
+    (data_root / "openclaw.json").write_text("{}", encoding="utf-8")
 
     assert await _fs().scan_skills(SKILLS_REL) == []
 
@@ -52,7 +52,7 @@ async def test_populated_root_without_skills_dir_is_empty(data_root):
 async def test_populated_root_scans_skills(data_root):
     skill = data_root / "skills" / "minimax-pdf"
     skill.mkdir(parents=True)
-    (data_root / "dataagent.json").write_text("{}", encoding="utf-8")
+    (data_root / "openclaw.json").write_text("{}", encoding="utf-8")
     (skill / "SKILL.md").write_text("---\nname: minimax-pdf\n---\n", encoding="utf-8")
 
     items = await _fs().scan_skills(SKILLS_REL)

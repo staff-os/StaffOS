@@ -17,11 +17,11 @@ from app.services.runtime.registries.runtime_registry import (
     spec_of,
 )
 
-ENGINES = ("openclaw", "hermes", "qwenpaw", "dataagent")
+ENGINES = ("openclaw", "hermes", "qwenpaw")
 
 
 def test_every_engine_is_registered():
-    """下面几组断言只有在四家都注册了的前提下才有意义。"""
+    """下面几组断言只有在内置引擎都注册了的前提下才有意义。"""
     assert {s.runtime_id for s in RUNTIME_REGISTRY.all_runtimes()} >= set(ENGINES)
 
 
@@ -191,18 +191,6 @@ def test_qwenpaw_strips_the_source_identity_from_its_channel_entry():
     assert config["channels"]["staffos"] == {"enabled": True, "keep": 1}
 
 
-def test_dataagent_strips_its_own_camel_case_identity_keys():
-    """字段名跟 qwenpaw 不是一套——身份写在哪、叫什么，只有适配器知道。"""
-    config = {"staffos": {
-        "enabled": True, "instanceId": "src", "token": "t", "apiUrl": "u",
-        "tunnelUrl": "v", "workspaceId": "w", "keep": 1,
-    }}
-
-    _adapter("dataagent").strip_tunnel_identity(config)
-
-    assert config["staffos"] == {"enabled": True, "keep": 1}
-
-
 @pytest.mark.parametrize("runtime", ["openclaw", "hermes"])
 def test_env_only_engines_have_nothing_to_strip(runtime):
     """只走环境变量拿身份的引擎，配置文件里本来就没有可带走的东西。"""
@@ -257,7 +245,6 @@ async def test_memory_capture_gates_on_the_bit_so_callers_need_not(monkeypatch):
     ("openclaw", "openclaw_session", "clear_main_session"),
     ("hermes", "hermes_session", "clear_workspace_session"),
     ("qwenpaw", "qwenpaw_session", "clear_workspace_session"),
-    ("dataagent", "dataagent_session", "clear_workspace_session"),
 ])
 async def test_each_engine_clears_its_own_session_files(
     monkeypatch, runtime, module, fn,
@@ -280,7 +267,6 @@ async def test_each_engine_clears_its_own_session_files(
         "openclaw": ("FS",),
         "hermes": ("FS", "ws-1"),
         "qwenpaw": ("FS", "ws-1", "agent-1"),
-        "dataagent": ("FS", "ws-1"),
     }[runtime]
 
 
@@ -310,7 +296,7 @@ def test_the_clear_session_sweep_covers_every_registered_engine():
 
     src = inspect.getsource(workspaces.clear_workspace_messages)
     assert "RUNTIME_REGISTRY.all_runtimes()" in src
-    assert '"openclaw", "hermes", "qwenpaw", "dataagent"' not in src
+    assert '"openclaw", "hermes", "qwenpaw"' not in src
 
 
 # ── 部署后补配置（P2-E-3）─────────────────────────────────────────
@@ -341,7 +327,7 @@ async def test_openclaw_injects_all_three_pieces_after_a_deploy(monkeypatch):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("runtime", ["hermes", "qwenpaw", "dataagent"])
+@pytest.mark.parametrize("runtime", ["hermes", "qwenpaw"])
 async def test_other_engines_have_nothing_to_inject(monkeypatch, runtime):
     from app.services import llm_config_service as svc
 
@@ -361,7 +347,6 @@ async def test_other_engines_have_nothing_to_inject(monkeypatch, runtime):
     ("openclaw", False, ["moonshot"], False),
     ("hermes", False, ["moonshot"], True),
     ("qwenpaw", False, ["moonshot"], True),
-    ("dataagent", False, ["moonshot"], True),
     ("hermes", False, [], False),
     # 没注册的引擎一概不下发
     ("codex", True, ["moonshot"], False),
