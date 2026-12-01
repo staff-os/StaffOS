@@ -51,8 +51,7 @@ export interface DispatchGroupMember {
  * 建群方案 —— 方案卡与建群成功卡共用的那份内容。
  *
  * **这不是已废除的确认门**：卡上是一份已经定好的方案，用户不操作也会由倒计时
- * 自动前进；确认门上是一堆候选，不选就卡死。改这里之前先读
- * docs/任务交互流程整理-通用助手与群聊升级.md §4.3 的对照表。
+ * 自动前进；确认门上是一堆候选，不选就卡死。
  */
 export interface DispatchGroupPlan {
   group_name: string

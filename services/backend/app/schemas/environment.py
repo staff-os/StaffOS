@@ -1,13 +1,12 @@
 """Environment —— 托管环境（沙箱规格）的声明式配置。
 
-对标 Managed Agents 的 ``environments`` 对象：字段名、取值域、校验规则一律照抄，
-偏离处在 ``docs/托管环境Environment对象.md`` 逐条写明。三个要点：
+对标 Managed Agents 的 ``environments`` 对象：字段名、取值域、校验规则一律照抄。三个要点：
 
 - ``type`` 的两个分支对位官方的 ``cloud`` / ``self_hosted``：前者是平台托管的算力
   （k8s / docker / process），后者是经隧道旁挂接入的引擎（``bridges/*``）。
 - ``networking`` 只有 **IP / CIDR 形态能强制**——K8s NetworkPolicy 匹配 IP，没有
   DNS 维度。域名形态照收照存，但归入 ``unenforced_hosts`` 明确回显，不假装生效。
-- ``packages`` 只做声明与校验，不做运行时安装。我们走镜像烘焙，理由见设计文档 §四。
+- ``packages`` 只做声明与校验，不做运行时安装，依赖走镜像烘焙。
 """
 
 import hashlib
@@ -177,7 +176,7 @@ class SelfHostedConfig(BaseModel):
     """经隧道旁挂接入的引擎。对位官方的 ``type: self_hosted``。
 
     **没有 compute 段**：算力在客户自己的机器上，平台既不申请也不回收。
-    ``networking`` 保留是为了让声明完整，但它落不了地——见设计文档 §三末尾。
+    ``networking`` 保留是为了让声明完整，但它落不了地。
     """
 
     type: Literal["self_hosted"] = "self_hosted"

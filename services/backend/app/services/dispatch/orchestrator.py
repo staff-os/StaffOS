@@ -3,8 +3,7 @@
 流程：召回候选 → 判断由谁来做 → 执行 → 汇总。前两步复用 ``services/triage``，
 执行用 ``services/delegation`` 的调用语义（有返回值、失败可区分、超时真中止）。
 
-**主轴只有一个分岔**（``route_of``，方案见
-``docs/任务交互流程整理-通用助手与群聊升级.md`` §4.1）：
+**主轴只有一个分岔**（``route_of``）：
 
 - ``self`` —— 通用助手自己做完，留在这条单聊里，**唯一不建群的分支**；
 - ``delegate`` —— 交给员工，一律建群（``single`` 与 ``group`` 只差群里拉几个人）。
@@ -384,7 +383,7 @@ def _plan_steps(running: str | None = None, done: set[str] | None = None) -> lis
 
 
 # 一轮调度的去向。``single`` 与 ``group`` 在这里合并 —— 二者只差群里拉几个人，
-# 不再决定要不要建群（见 docs/任务交互流程整理-通用助手与群聊升级.md §4.1）。
+# 不再决定要不要建群。
 DispatchRoute = Literal["self", "clarify", "delegate"]
 
 

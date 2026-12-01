@@ -13,8 +13,7 @@
 回答「实例部署之后环境改过没有」。加一张版本表只会让「环境有版本、但版本不影响
 已部署的 Pod」这个误解更深。
 
-配置结构与校验规则见 ``app/schemas/environment.py``，设计与边界见
-``docs/托管环境Environment对象.md``。
+配置结构、校验规则与偏离说明见 ``app/schemas/environment.py``。
 """
 
 from datetime import datetime

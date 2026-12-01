@@ -42,7 +42,7 @@ class TunnelMessageType(str, Enum):
     #
     # 没有它的话，一次长工具调用（评测、批量分析）会在 CHAT_STREAM_IDLE_TIMEOUT_S
     # 上撞死：平台分不清「引擎在忙」和「引擎死了」，放弃流之后孤儿处置还会补一刀
-    # chat.cancel 把干了半小时活的 CLI 杀掉。见 docs/后台任务运行可见与自动汇报.md。
+    # chat.cancel 把干了半小时活的 CLI 杀掉。
     CHAT_RESPONSE_KEEPALIVE = "chat.response.keepalive"
     # 实例主动报备一轮「引擎自发的对话」：DataAgent 的后台任务跑完后会自己开一轮做
     # 汇报，那一轮不对应任何 chat.request，所以这一帧**没有 reply_to**。payload 里的

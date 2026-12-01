@@ -37,7 +37,7 @@ from app.models.webhook_endpoint import WebhookEndpoint
 
 logger = logging.getLogger(__name__)
 
-# 事件类型。新增时同步 docs/Webhook出站推送.md 的表格。
+# 事件类型。
 EVENT_SCHEDULE_FAILED = "schedule.failed"
 EVENT_SCHEDULE_PAUSED = "schedule.paused"
 EVENT_RUN_REQUIRES_ACTION = "run.requires_action"

@@ -51,7 +51,7 @@ async def _resolve_network_policy_settings(ctx, db) -> dict:
 
     1. **全局** ``system_configs``（``egress_deny_cidrs`` 等五个键）
     2. **实例** ``advanced_config.network.egress``——历史逃生口，逐实例手改
-    3. **托管环境** ``config.networking``——见 ``docs/托管环境Environment对象.md``
+    3. **托管环境** ``config.networking``——见 ``app/schemas/environment.py``
 
     环境排在最后（优先级最高）是有意的：它是**可复用、可审计的安全声明**，
     而第 2 层是一次性手改。让手改压过声明，等于给策略开了一个逐实例的后门。

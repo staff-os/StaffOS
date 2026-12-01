@@ -4,7 +4,7 @@
 // 这一页最该被读的是「实际强制范围」那一列：networking 声明里只有 IP / CIDR
 // 形态能落进 NetworkPolicy，域名形态收下了但不生效。把它摆在列表上而不是藏进
 // 详情，是因为一个以为自己收窄了、实际全放行的环境比没配还危险。
-// 设计与边界见 docs/托管环境Environment对象.md。
+// 字段语义与边界见后端 app/schemas/environment.py。
 import { useState, useEffect } from 'react'
 import {
   Boxes, Plus, RefreshCw, Loader2, Archive, Trash2, Pencil, ShieldAlert, ShieldCheck, X,

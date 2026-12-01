@@ -46,7 +46,6 @@ export interface AdminNavGroup {
 // per-instance 规格不再是有意义的概念——智能体客居在共享容器里，不占独立的
 // CPU/内存/存储。那套档位现在只剩一个消费者，就是宿主自己的规格，属于装完就
 // 不再动的一次性配置，不该继续占日常管理的位置。
-// 见 docs/统一宿主承载全部智能体方案.md §4.3。
 export const adminNavGroups: AdminNavGroup[] = [
   {
     label: '总览',

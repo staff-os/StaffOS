@@ -48,7 +48,7 @@ export function LLMProvidersSection({ addSignal = 0 }: { addSignal?: number }) {
 
   // 自定义供应商：内置清单之外的自建 / 私有部署模型服务。
   // 这个入口原先长在智能体那边（成员自己加 + 个人 Key），随个人 Key 一起收到管理端 ——
-  // 凭据统一由团队维护，成员只挑供应商和模型。见 docs/统一宿主承载全部智能体方案.md §2.3。
+  // 凭据统一由团队维护，成员只挑供应商和模型。
   const [customMode, setCustomMode] = useState(false)
   const [customSlug, setCustomSlug] = useState('')
   const [customLabel, setCustomLabel] = useState('')

@@ -3,9 +3,9 @@
 平台在 ``app/presets/agent_templates/`` 里预置了一批智能体模板，seed 时写进
 ``instance_templates``。本模块把这些模板变成**真正跑起来的实例**：全部客居在一
 个共享的 qwenpaw 宿主容器里（``instance_carrier`` 的 attach 模式），秒级上线，
-不各自占容器。方案与实测数据见 ``docs/内置智能体开箱即用方案.md``。
+不各自占容器。
 
-三条语义（同上文档 §3.1）：
+三条语义：
 
 - **归属与可见性**：``created_by`` 取种子超管，``agent_visibility='global'`` 让
   所有人只读可见（非成员在 ``workbench_service._role_of`` 里拿 ``guest``）；
@@ -307,7 +307,7 @@ async def _claim_host(
 ) -> Instance | None:
     """认领 compose 起好的宿主容器，把 ``instances`` 里对应的那一行补上。
 
-    职责划分见方案 §5：**容器归 compose，记录归后端**。compose 保证得了容器在，
+    职责划分：**容器归 compose，记录归后端**。compose 保证得了容器在，
     保证不了 ``instances`` 表里那一行在，而 ``host_instance_id`` 外键指的是那一行；
     反过来后端也不该去 ``docker compose up`` 一个 compose 已经声明了的服务。各管
     一半，就不会出现「容器在但记录没了」或反过来的孤儿状态。
@@ -484,7 +484,7 @@ async def ensure_hosts(db: AsyncSession, admin: User) -> tuple[list[Instance], s
     """确保 ``BUILTIN_AGENTS_HOST_COUNT`` 个宿主都在，返回 ``(宿主列表, 说明)``。
 
     幂等：已存在的直接复用。缺的那些有两条来路——docker 形态优先**认领**
-    ``docker-compose.yml`` 起好的容器（``SHARED_HOST_STATIC``，方案 §5），认领不到
+    ``docker-compose.yml`` 起好的容器（``SHARED_HOST_STATIC``），认领不到
     才**自建**。自建是异步的：本函数只建 Instance + DeployRecord，容器由后台管线
     拉起来，返回时新建的宿主多半还是 ``creating``；认领则是同步完成的，返回时
     已经是 ``running``。
@@ -851,7 +851,7 @@ async def provision_one(
     inst.template_version = tpl.version
 
     # 人设字段在建行的这一刻就填好：能力画像的输入全在库里，不需要容器在线，
-    # 于是宿主还在拉镜像时，分诊已经能把这位算进候选（方案文档 §3.2）。
+    # 于是宿主还在拉镜像时，分诊已经能把这位算进候选。
     # apply_identity 只填空不覆盖，部署末尾的 apply_spec_to_instance 不会冲突。
     spec = load_spec(tpl)
     if spec is not None:
