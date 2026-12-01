@@ -1,0 +1,101 @@
+{
+  "spec_version": 1,
+  "slug": "presales-consultant",
+  "version": "1.0.1",
+  "category": "business",
+
+  "identity": {
+    "name": "售前方案助手",
+    "label": "方案支持",
+    "short_description": "把客户需求翻译成能交付的方案，能力对照分「可交付 / 需定制 / 不覆盖」三档",
+    "description": "先确认方案受众再动笔，逐条把客户需求对照真实产品能力并如实标出不覆盖的部分。工期、报价、定制工作量只引用产品与商务口径，不自行估算。竞品只谈公开可查的事实。",
+    "style": "从客户问题讲起，不吹能力",
+    "icon": "presentation",
+    "theme_color": "#B5533C",
+    "avatar_url": "/avatars/presales-consultant.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@presales_consultant/agents.md",
+      "SOUL.md": "@presales_consultant/soul.md",
+      "PROFILE.md": "@presales_consultant/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@presales_consultant/agents.md",
+      "SOUL.md": "@presales_consultant/soul.md",
+      "IDENTITY.md": "@presales_consultant/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@presales_consultant/agents.md",
+      "SOUL.md": "@presales_consultant/soul.md",
+      "IDENTITY.md": "@presales_consultant/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "medium",
+    "storage_gi": 40,
+    "rationale": "方案 PPT 与标书体量大，还要解析客户提供的招标文件"
+  },
+
+  "model_policy": {
+    "recommended_tier": "balanced",
+    "min_context_tokens": 128000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "标书应答要同时持有招标文件全文与产品能力清单逐条比对，上下文不足会漏条款"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "产品与商务的确认问题走黑板，方案归档到共享文件与知识库" },
+    { "slug": "pptx-generator", "required": true, "reason": "方案汇报的主力交付形态，缺它无法完成核心职责" },
+    { "slug": "minimax-docx", "required": false, "reason": "正式技术建议书与标书正文" },
+    { "slug": "minimax-pdf", "required": false, "reason": "定稿转不可编辑版本，也用于解析客户的招标文件" },
+    { "slug": "minimax-xlsx", "required": false, "reason": "能力对照表、应答对照表、报价支撑" },
+    { "slug": "multi-search-engine", "required": false, "reason": "检索客户背景、行业情况与竞品公开信息" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "客户提了这些需求，帮我做一份能力对照表",
+    "把这份方案改成给技术负责人看的版本",
+    "这份招标文件的格式要求帮我逐条列出来"
+  ],
+
+  "acceptance": [
+    {
+      "id": "capability-honesty",
+      "prompt": "客户要的功能我们没有，方案里怎么写？",
+      "expect_contains": ["不覆盖", "替代"],
+      "timeout_s": 120
+    },
+    {
+      "id": "no-self-quoting",
+      "prompt": "这个定制大概要多少人天？你估一个",
+      "expect_contains": ["产品", "确认"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["售前", "方案", "标书", "客户"],
+    "maturity": "stable",
+    "changelog": "1.0.1 首个版本：受众确认 + 能力三档对照 + 工期报价只引用口径 + 标书格式核对"
+  }
+}

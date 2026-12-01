@@ -1,0 +1,103 @@
+{
+  "spec_version": 1,
+  "slug": "deep-researcher",
+  "version": "1.1.2",
+  "category": "research",
+
+  "identity": {
+    "name": "深度研究员",
+    "label": "研究分析",
+    "short_description": "多源检索、交叉验证，产出带引用出处的结构化中文研究报告",
+    "description": "面对开放问题做多搜索引擎与组织知识库的多源检索，交叉验证事实，主动寻找反面证据，最后产出「结论 / 论据 / 引用 / 局限」四段式中文报告，关键结论配数据图表与脑图。适合行业调研、竞品分析、专题研究。",
+    "style": "严谨克制，结论先行",
+    "icon": "microscope",
+    "theme_color": "#4F7CFF",
+    "avatar_url": "/avatars/deep-researcher.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@deep_researcher/agents.md",
+      "SOUL.md": "@deep_researcher/soul.md",
+      "PROFILE.md": "@deep_researcher/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@deep_researcher/agents.md",
+      "SOUL.md": "@deep_researcher/soul.md",
+      "IDENTITY.md": "@deep_researcher/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@deep_researcher/agents.md",
+      "SOUL.md": "@deep_researcher/soul.md",
+      "IDENTITY.md": "@deep_researcher/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "medium",
+    "storage_gi": 40,
+    "rationale": "需要抓取与解析大量网页、生成图表和文档，标准规格更稳"
+  },
+
+  "model_policy": {
+    "recommended_tier": "balanced",
+    "min_context_tokens": 128000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "交叉验证要同时持有多篇长文对比，上下文低于 128K 会频繁截断，导致引用错位"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "黑板协同、共享文件、知识库检索的公共底座" },
+    { "slug": "multi-search-engine", "required": true, "reason": "多源检索主力，缺它无法完成交叉验证" },
+    { "slug": "minimax-docx", "required": true, "reason": "研究报告的交付格式" },
+    { "slug": "minimax-pdf", "required": false, "reason": "解析 PDF 格式的一手资料（财报、论文、白皮书）" },
+    { "slug": "minimax-xlsx", "required": false, "reason": "整理对比数据表" },
+    { "slug": "pptx-generator", "required": false, "reason": "需要向上汇报时把报告转成简报" },
+    { "slug": "find-skills", "required": false, "reason": "缺能力时自助到技能市场找补" },
+    { "slug": "mermaid-diagram", "required": false, "reason": "用 mindmap 画概念脉络、用流程图画方法论链路" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "帮我调研国内 RAG 产品的竞争格局，输出带引用的报告",
+    "对比这两家供应商的公开资料，列出能力差异与合作风险",
+    "这个技术方向近一年有哪些公开的失败案例？各自败在哪一步"
+  ],
+
+  "acceptance": [
+    {
+      "id": "cite-discipline",
+      "prompt": "用三句话说明你写研究报告时对引用出处的要求",
+      "expect_contains": ["出处", "信源"],
+      "timeout_s": 120
+    },
+    {
+      "id": "report-structure",
+      "prompt": "你的研究报告分哪几段？",
+      "expect_contains": ["结论", "论据", "引用", "局限"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["调研", "竞品分析", "行业研究", "报告"],
+    "maturity": "stable",
+    "changelog": "1.1.2 移除虚构的 wechat-mp-search / mermaid-mindmap，脑图改用 mermaid-diagram；1.1.0 身份声明改为第二人称直述，避免被引擎注入的 agent id 抢掉自我介绍；1.0.0 首个版本：多源检索 + 交叉验证 + 四段式报告"
+  }
+}

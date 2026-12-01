@@ -1,0 +1,13 @@
+version: 2
+updates:
+  # workflow 中的 action 已固定到 commit SHA，由 Dependabot 负责升级 SHA 与版本注释
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore(deps)

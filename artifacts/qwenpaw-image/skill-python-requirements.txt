@@ -1,0 +1,21 @@
+# 内置技能运行时 Python 依赖
+#
+# 与 staffos-backend/app/data/builtin_skills/ 各技能的声明保持一致，
+# 由 tests/test_skill_dependencies.py 校验，漏项会导致测试失败。
+#
+# 预装目的：内网环境拿不到 PyPI，技能脚本里的 pip install 会失败。
+# 装在镜像 site-packages（挂载点 /root/.qwenpaw 之外），不会被实例数据目录遮盖。
+
+reportlab             # minimax-pdf: render_body.py 正文排版
+pypdf                 # minimax-pdf: merge / fill / reformat
+matplotlib            # minimax-pdf: chart / math / flowchart 块（缺失时降级为文本）
+pandas                # minimax-xlsx: xlsx_reader.py
+openpyxl              # minimax-xlsx: pandas 读写 xlsx 的后端
+pyyaml                # skill-creator: frontmatter 解析
+markitdown[pptx]      # pptx-generator: 文本抽取
+python-docx           # 通用 .docx 读写，agent 处理 Word 文档时使用
+
+# mermaid-diagram 的渲染依赖是 npm 侧的 @mermaid-js/mermaid-cli，见 skill-npm-globals.txt。
+# 上游 SKILL.md 写的 cli-anything-mermaid 在 PyPI 上并不存在。
+
+# numpy 由 matplotlib / pandas 传递引入，不单列。

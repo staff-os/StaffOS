@@ -1,0 +1,42 @@
+.git
+deploy/
+openclaw/
+scripts/
+# 例外：内置 embedding 权重的下载脚本要在构建期跑。sha256 清单在脚本里，与
+# onnx_embedding.EXPECTED_SHA256 由测试锁住同值，所以不能在 Dockerfile 里内联一份。
+!scripts/fetch_embedding_model.py
+docs/
+vibecraft/
+ee/staffos-frontend/
+services/workbench/
+services/llm-proxy/
+plugins/channel-learning/
+ee/
+!ee/backend/
+services/backend/.venv
+services/backend/__pycache__
+services/backend/.env
+services/backend/.env.*
+services/backend/data/
+services/backend/.ruff_cache
+services/backend/.pytest_cache
+services/backend/.vscode
+.agents/
+**/*.pyc
+**/*.md
+!services/backend/app/data/builtin_skills/**/*.md
+# 智能体模板的人设正文（AGENTS/SOUL/PROFILE.md）由 seed 在启动时读取并内联进 spec。
+# 被 **/*.md 排除会导致 seed 报「智能体模板预设解析失败」，模板不下发。
+!services/backend/app/presets/agent_templates/**/*.md
+# cc-haha 内置 skill 的 .md 由 Bun text loader 在模块加载时 inline（verifyContent.ts /
+# claudeApiContent.ts 顶层 import）。被 **/*.md 排除会导致 COPY 后文件缺失 →
+# initBundledSkills() 解析失败 → CLI 子进程启动时静默 exit(0)（"CLI exited during startup"）。
+!cc-haha/src/skills/**/*.md
+
+# cc-haha：依赖在镜像内 bun install，本地 node_modules/dist 不进构建上下文
+cc-haha/node_modules
+cc-haha/**/node_modules
+cc-haha/desktop/dist
+# submodule 的 .git 是 gitlink 文件（gitdir 指向宿主路径），不应进镜像；
+# 否则 git apply 会在 /app 识别到损坏 repo 而 fatal（见 cc-haha-image/Dockerfile）。
+cc-haha/.git

@@ -1,0 +1,19 @@
+[project]
+name = "hermes-staffos-bridge"
+version = "0.1.0"
+description = "StaffOS tunnel bridge for Hermes runtime"
+requires-python = ">=3.11"
+dependencies = ["websockets>=12.0", "httpx>=0.27"]
+
+[project.scripts]
+hermes-staffos-bridge = "hermes_staffos_bridge.__main__:main"
+
+[project.entry-points."hermes_agent.plugins"]
+staffos = "hermes_staffos_bridge.plugin"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

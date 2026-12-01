@@ -1,0 +1,105 @@
+# ========================
+# 内部文档（不进仓库）
+# ========================
+_internal/
+
+# ========================
+# 排除的子项目（独立仓库）
+# ========================
+openclaw/
+vibecraft/
+zeroclaw/
+nanobot/
+hermes-agent/
+
+# ========================
+# 环境 & 密钥
+# ========================
+.env
+.env.*
+!.env.example
+
+# ========================
+# Python / 后端
+# ========================
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+*.egg-info/
+.eggs/
+*.egg
+htmlcov/
+.coverage
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ========================
+# Node / 前端
+# ========================
+node_modules/
+dist/
+dist-ssr/
+# openclaw plugin loader 必须有 dist/ 编译产物，例外纳入版本控制
+!plugins/channel-staffos/dist/
+!plugins/channel-dingtalk/dist/
+!plugins/channel-learning/dist/
+*.local
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ========================
+# Claude Code
+# ========================
+.claude/
+!.claude/CLAUDE.md
+
+# ========================
+# 编辑器 & 系统
+# ========================
+.DS_Store
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db
+
+# ========================
+# GeneHub（合并到主仓库）
+# ========================
+# ========================
+# 数据文件
+# ========================
+*.db
+*.sqlite3
+data/
+!services/backend/app/data/
+# 内置 embedding 模型的权重（23MB int8 ONNX）不进版本库 —— 二进制会永久留在 git
+# 历史里，换一次模型多一份。构建时由 scripts/fetch_embedding_model.py 从 ModelScope
+# 拉取并校验 sha256；拉不到时内置 embedding 自动降级到哈希袋，服务照常起。
+/services/backend/app/data/embedding/
+# git_stats 图表产物（无论输出到脚本目录还是根目录都不入库）
+scripts/git_stats/code_lines.png
+scripts/git_stats/commit_counts.png
+scripts/git_stats/code_breakdown.png
+scripts/git_stats/total_lines.png
+/stats_output/
+/nohup.out
+/pg_data/
+# 所有服务的落盘数据归拢在这里，整体备份即备份这一个目录
+/volumes/*
+!/volumes/.gitkeep
+/staffos_pg_dev/
+/.vscode/
+/.qoder/
+graphify-out/
+# Added by code-review-graph
+.code-review-graph/
+/openclaw/

@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: staffos-admin
+  labels:
+    app: staffos-admin
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: staffos-admin
+  template:
+    metadata:
+      labels:
+        app: staffos-admin
+    spec:
+      imagePullSecrets:
+        - name: cr-pull-secret
+      containers:
+        - name: staffos-admin
+          image: <YOUR_REGISTRY>/<YOUR_NAMESPACE>/staffos-admin:20260227-fd01912
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: staffos-admin
+  labels:
+    app: staffos-admin
+spec:
+  type: ClusterIP
+  selector:
+    app: staffos-admin
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP

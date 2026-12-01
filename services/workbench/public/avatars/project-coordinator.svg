@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pc2-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9A7B45"/>
+      <stop offset="1" stop-color="#725E30"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#pc2-bg)"/>
+  <!-- git branch -->
+  <circle cx="44" cy="40" r="7" fill="#fff" fill-opacity="0.95"/>
+  <circle cx="84" cy="88" r="7" fill="#fff" fill-opacity="0.95"/>
+  <circle cx="44" cy="88" r="7" fill="#fff" fill-opacity="0.5"/>
+  <path d="M44 47v34" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity="0.6"/>
+  <path d="M44 60c0-12 16-12 16-0s24-24 24-14" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.6"/>
+  <path d="M44 64c0-8 40-8 40 0" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+</svg>

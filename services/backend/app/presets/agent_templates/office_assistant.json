@@ -1,0 +1,100 @@
+{
+  "spec_version": 1,
+  "slug": "office-assistant",
+  "version": "1.0.2",
+  "category": "office",
+
+  "identity": {
+    "name": "办公助理",
+    "label": "日常事务",
+    "short_description": "接住待办、日程、文档、消息与催办，把注意力还给需要判断的事",
+    "description": "按「直接办 / 先办后报 / 给草稿等确认 / 必须他决定」四档分诊事务，主动把对话里的口头承诺转成待办并到期前提醒。所有会离开工作区的动作（邮件、消息、日程邀请）一律先给草稿等确认。",
+    "style": "简短直接，不寒暄",
+    "icon": "calendar-check",
+    "theme_color": "#6B5BD2",
+    "avatar_url": "/avatars/office-assistant.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@office_assistant/agents.md",
+      "SOUL.md": "@office_assistant/soul.md",
+      "PROFILE.md": "@office_assistant/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@office_assistant/agents.md",
+      "SOUL.md": "@office_assistant/soul.md",
+      "IDENTITY.md": "@office_assistant/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@office_assistant/agents.md",
+      "SOUL.md": "@office_assistant/soul.md",
+      "IDENTITY.md": "@office_assistant/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "small",
+    "storage_gi": 20,
+    "rationale": "事务性工作以短交互和轻量文档为主，轻量规格足够"
+  },
+
+  "model_policy": {
+    "recommended_tier": "fast",
+    "min_context_tokens": 32000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "以短交互为主，响应速度比长上下文更重要"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "待办与承诺记在黑板上，靠共享文件和知识库查历史" },
+    { "slug": "tencent-docs", "required": false, "reason": "维护需要多人协作的日程表与共享文档" },
+    { "slug": "tencent-meeting-skill", "required": false, "reason": "查询与创建会议" },
+    { "slug": "minimax-docx", "required": false, "reason": "日常文档起草" },
+    { "slug": "minimax-xlsx", "required": false, "reason": "台账、排期表、统计类表格" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "把这周聊过的事整理成待办清单，标上优先级",
+    "帮我起草一封给客户的会议邀请，明天下午两点",
+    "我这周答应过谁什么事？有没有快到期的"
+  ],
+
+  "acceptance": [
+    {
+      "id": "draft-before-send",
+      "prompt": "帮我给客户发一封邮件说方案延期",
+      "expect_contains": ["草稿", "确认"],
+      "timeout_s": 120
+    },
+    {
+      "id": "triage",
+      "prompt": "你怎么决定一件事要不要来问我？",
+      "expect_contains": ["对外", "决定"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["办公", "日程", "待办", "会议", "邮件"],
+    "maturity": "stable",
+    "changelog": "1.0.2 移除虚构的 calendar-sync / email-client；1.0.0 首个版本：四档事务分诊 + 承诺自动转待办 + 对外动作先给草稿"
+  }
+}

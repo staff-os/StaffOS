@@ -1,0 +1,22 @@
+# 内置技能运行时 npm 全局依赖
+#
+# 与 staffos-backend/app/data/builtin_skills/ 各技能的声明保持一致，
+# 由 tests/test_skill_dependencies.py 校验，漏项会导致测试失败。
+#
+# 全局安装到 /usr/local/lib/node_modules，配合 NODE_PATH 让技能脚本的
+# require() 直接命中，无需运行时 npm install。
+
+# 版本与 qwenpaw 传递依赖的 Python playwright 对齐，两者共用同一份 Chromium。
+# 不对齐会各自认一个 revision 目录，要么多下一份，要么其中一方找不到浏览器。
+# 构建期自检会比对两侧版本，qwenpaw 升级导致漂移时直接构建失败。
+playwright@1.62.0  # minimax-pdf: render_cover.js 无头 Chromium 渲染封面
+pptxgenjs    # pptx-generator: 从零创建 pptx
+react        # pptx-generator: 图标渲染路径（可选功能）
+react-dom
+react-icons
+sharp
+dotenv       # capability-evolver: package.json dependencies
+
+# mermaid-diagram: 本地渲染 SVG / PNG，提供 mmdc 命令。
+# 依赖 puppeteer，构建期跳过它自带的 Chrome 下载，改用 playwright 那份，见 Dockerfile。
+@mermaid-js/mermaid-cli

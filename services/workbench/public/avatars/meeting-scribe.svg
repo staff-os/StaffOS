@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="ms-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3A92A6"/>
+      <stop offset="1" stop-color="#266B7E"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#ms-bg)"/>
+  <!-- clipboard with list -->
+  <rect x="36" y="32" width="56" height="68" rx="6" fill="#fff" fill-opacity="0.95"/>
+  <rect x="50" y="24" width="28" height="12" rx="4" fill="#fff" fill-opacity="0.9"/>
+  <rect x="50" y="24" width="28" height="12" rx="4" fill="#3A92A6" fill-opacity="0.3"/>
+  <path d="M48 52h28M48 64h28M48 76h18" stroke="#3A92A6" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <path d="M44 52c0-1 .8-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2z" fill="#3A92A6" opacity="0.7"/>
+  <path d="M44 64c0-1 .8-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2z" fill="#3A92A6" opacity="0.7"/>
+  <path d="M44 76c0-1 .8-2 2-2s2 1 2 2-1 2-2 2-2-1-2-2z" fill="#3A92A6" opacity="0.7"/>
+</svg>

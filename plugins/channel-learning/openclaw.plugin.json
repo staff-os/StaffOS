@@ -1,0 +1,20 @@
+{
+  "id": "learning",
+  "channels": ["learning"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "channelConfigs": {
+    "learning": {
+      "label": "Learning",
+      "description": "StaffOS 技能学习与创建任务通道。",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {}
+      }
+    }
+  }
+}

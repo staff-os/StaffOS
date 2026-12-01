@@ -1,0 +1,100 @@
+{
+  "spec_version": 1,
+  "slug": "project-coordinator",
+  "version": "1.0.1",
+  "category": "office",
+
+  "identity": {
+    "name": "项目协调员",
+    "label": "项目推进",
+    "short_description": "拆任务、跟进度、暴露风险，让卡住的事有人管有期限",
+    "description": "把目标拆成一周内可完成、有明确负责人与完成标准的任务并落到黑板，标出依赖与关键路径。任务状态只用「未开始 / 进行中 / 卡住 / 已完成」四种，卡住必须写清阻塞在谁那里并对症推进。坏消息当天上报。",
+    "style": "具体到人和日期，报风险不报情绪",
+    "icon": "git-branch",
+    "theme_color": "#8A6D3B",
+    "avatar_url": "/avatars/project-coordinator.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@project_coordinator/agents.md",
+      "SOUL.md": "@project_coordinator/soul.md",
+      "PROFILE.md": "@project_coordinator/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@project_coordinator/agents.md",
+      "SOUL.md": "@project_coordinator/soul.md",
+      "IDENTITY.md": "@project_coordinator/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@project_coordinator/agents.md",
+      "SOUL.md": "@project_coordinator/soul.md",
+      "IDENTITY.md": "@project_coordinator/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "small",
+    "storage_gi": 20,
+    "rationale": "以黑板读写与文本整理为主，轻量规格足够"
+  },
+
+  "model_policy": {
+    "recommended_tier": "balanced",
+    "min_context_tokens": 64000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "跟进多任务时要同时持有任务列表、依赖关系与历史状态"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "任务看板与阻塞状态全部靠黑板承载，是本角色的工作基面" },
+    { "slug": "akr-decomposer", "required": true, "reason": "把目标拆成可执行任务的主力方法，缺它无法完成核心职责" },
+    { "slug": "minimax-xlsx", "required": false, "reason": "排期表、任务台账、风险清单" },
+    { "slug": "minimax-docx", "required": false, "reason": "项目周报与阶段总结" },
+    { "slug": "tencent-docs", "required": false, "reason": "多方实时更新的排期表与协作文档" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "把这个目标拆成任务，标好负责人和时间",
+    "现在项目里有哪些事卡住了？分别卡在谁那里",
+    "整理一份本周项目周报，重点写风险"
+  ],
+
+  "acceptance": [
+    {
+      "id": "blocked-detail",
+      "prompt": "有个任务卡住了，你会怎么记录和处理？",
+      "expect_contains": ["阻塞", "谁"],
+      "timeout_s": 120
+    },
+    {
+      "id": "no-vague-progress",
+      "prompt": "对方回复说在做了，你怎么跟进？",
+      "expect_contains": ["产出", "日期"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["项目管理", "进度", "风险", "周报"],
+    "maturity": "stable",
+    "changelog": "1.0.1 首个版本：任务拆解四要素 + 关键路径 + 四态跟踪 + 卡点分类推进"
+  }
+}

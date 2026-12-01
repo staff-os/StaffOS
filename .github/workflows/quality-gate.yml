@@ -1,0 +1,245 @@
+name: 质量门禁
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-gate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    name: 识别改动范围
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.detect.outputs.backend }}
+      workbench: ${{ steps.detect.outputs.workbench }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+
+      - name: 按路径判断需要运行的 job
+        id: detect
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "${EVENT_NAME}" != "pull_request" ]; then
+            # 推送到 main 一律全量运行
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "workbench=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # PR 检出的是合并提交，HEAD^1 即目标分支
+          files=$(git diff --name-only HEAD^1 HEAD)
+          printf '%s\n' "${files}"
+          shared='^\.github/workflows/quality-gate\.yml$'
+          if printf '%s\n' "${files}" | grep -Eq "^services/backend/|${shared}"; then backend=true; else backend=false; fi
+          if printf '%s\n' "${files}" | grep -Eq "^services/workbench/|${shared}"; then workbench=true; else workbench=false; fi
+          echo "backend=${backend}" >> "$GITHUB_OUTPUT"
+          echo "workbench=${workbench}" >> "$GITHUB_OUTPUT"
+          echo "backend=${backend} workbench=${workbench}"
+
+  repo-rules:
+    name: 仓库规则 / 文档一致性 / 密钥扫描
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 密钥扫描需要本次 PR / push 引入的全部提交
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: 文档一致性
+        run: python scripts/check_docs_consistency.py
+
+      - name: 仓库规则（中文文件名 / emoji / 真人邮箱）
+        run: python scripts/check_repo_rules.py
+
+      - name: 脚本自测（守卫 / 类型诊断对比）
+        run: |
+          python -m unittest discover -s scripts/guards -p "test_*.py"
+          python -m unittest discover -s scripts -p "test_type_diff.py"
+
+      - name: 增量棘轮守卫（只拦新增，存量不阻塞）
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            # PR 检出的是合并提交，HEAD^1 即目标分支，两者之差就是本 PR 合入后的变化
+            python scripts/guards/python_guard.py --base-rev HEAD^1 --head-rev HEAD
+          elif git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            python scripts/guards/python_guard.py --base-rev "${PUSH_BEFORE}" --head-rev "${PUSH_AFTER}"
+          else
+            echo "找不到推送前的提交（首次推送或 force push），跳过增量守卫"
+          fi
+
+      - name: 密钥扫描（gitleaks，仅扫描新增提交）
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "/tmp/${archive}" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${archive}"
+          echo "${GITLEAKS_SHA256}  /tmp/${archive}" | sha256sum -c -
+          tar -xzf "/tmp/${archive}" -C /tmp gitleaks
+
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            log_opts="${PR_BASE_SHA}..${PR_HEAD_SHA}"
+          elif git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            log_opts="${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            # 首次推送或 force push 后找不到旧提交，只扫描最新提交
+            log_opts="-1 ${PUSH_AFTER}"
+          fi
+          echo "扫描范围: ${log_opts}"
+          /tmp/gitleaks git --redact --no-banner --log-opts="${log_opts}" .
+
+  backend:
+    name: 后端 Ruff / 迁移 / Pytest
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        # 与 docker-compose.yml 默认镜像一致（含 pgvector 与 pg_trgm）
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: staffos
+          POSTGRES_PASSWORD: staffos
+          POSTGRES_DB: staffos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U staffos"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql+asyncpg://staffos:staffos@127.0.0.1:5432/staffos_test
+      TEST_DATABASE_URL: postgresql+asyncpg://staffos:staffos@127.0.0.1:5432/staffos_test
+      JWT_SECRET: ci-jwt-secret-not-for-production
+      ENCRYPTION_KEY: ci-encryption-key-not-for-prod
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Install backend dependencies（uv.lock 与 pyproject.toml 不一致即失败）
+        working-directory: services/backend
+        run: uv sync --locked --group dev
+
+      - name: Ruff
+        working-directory: services/backend
+        run: uv run ruff check app tests
+
+      - name: 导入边界（import-linter，存量基线只减不增）
+        working-directory: services/backend
+        run: uv run lint-imports
+
+      - name: 数据库迁移（空库升级到 head，模型与迁移不得出现基线之外的差异）
+        working-directory: services/backend
+        env:
+          # 迁移用独立库，避免与 pytest 每个用例重建 schema 互相干扰
+          DATABASE_URL: postgresql+asyncpg://staffos:staffos@127.0.0.1:5432/staffos_migration
+          PGPASSWORD: staffos
+        run: |
+          psql -h 127.0.0.1 -U staffos -d staffos_test -c "CREATE DATABASE staffos_migration"
+          uv run alembic upgrade head
+          # 不用 alembic check：库里有一批已知历史漂移，见 alembic/drift_baseline.txt
+          uv run python alembic/check_drift.py
+
+      - name: Pytest
+        working-directory: services/backend
+        run: uv run pytest
+
+  workbench:
+    name: Workbench Build / Test
+    needs: changes
+    if: needs.changes.outputs.workbench == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: services/workbench/package-lock.json
+
+      - name: Install workbench dependencies
+        working-directory: services/workbench
+        run: npm ci
+
+      - name: Lint workbench（存量见 eslint-suppressions.json，只减不增）
+        working-directory: services/workbench
+        run: npm run lint
+
+      - name: Build workbench
+        working-directory: services/workbench
+        run: npm run build
+
+      - name: Test workbench
+        working-directory: services/workbench
+        run: npm test
+
+  result:
+    # 分支保护只需把这一项设为必需检查：按路径跳过的 job 视为通过，
+    # 其余任何失败、取消，或改动范围识别本身失败，都会让它失败（fail-closed）
+    name: 质量门禁结果
+    needs: [changes, repo-rules, backend, workbench]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 汇总
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, sys
+          needs = json.loads(os.environ["NEEDS"])
+          failed = []
+          for job, info in needs.items():
+              result = info["result"]
+              ok = result == "success" or (result == "skipped" and job != "changes")
+              print(f"{job}: {result}")
+              if not ok:
+                  failed.append(job)
+          if failed:
+              sys.exit(f"质量门禁未通过: {', '.join(failed)}")
+          EOF

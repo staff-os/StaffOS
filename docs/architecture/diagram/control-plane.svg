@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 610" role="img" aria-labelledby="title desc">
+<title id="title">一条资源请求，后端分别负责什么？</title><desc id="desc">按逻辑职责阅读；具体检查的先后顺序由端点、依赖和服务共同决定。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="610" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">一条资源请求，后端分别负责什么？</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">按逻辑职责阅读；具体检查的先后顺序由端点、依赖和服务共同决定。</text>
+<rect x="40" y="135" width="230" height="115" rx="10" fill="#eef3f8" class="node"/>
+<text x="155.0" y="166" font-size="21" text-anchor="middle" font-weight="600">接收请求</text>
+<text x="155.0" y="193" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">路径、参数、附件</text>
+<text x="155.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">用户要做什么？</text>
+<path d="M 272 192 L 303 192" class="arrow"/>
+<rect x="310" y="135" width="230" height="115" rx="10" fill="#eff5ee" class="node"/>
+<text x="425.0" y="166" font-size="21" text-anchor="middle" font-weight="600">识别身份</text>
+<text x="425.0" y="193" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">登录用户 / 员工 / 外部应用</text>
+<text x="425.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">是谁在请求？</text>
+<path d="M 542 192 L 573 192" class="arrow"/>
+<rect x="580" y="135" width="230" height="115" rx="10" fill="#faf3e6" class="node"/>
+<text x="695.0" y="166" font-size="21" text-anchor="middle" font-weight="600">检查权限</text>
+<text x="695.0" y="193" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">项目、实例、成员和操作</text>
+<text x="695.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">能否动这个对象？</text>
+<path d="M 812 192 L 843 192" class="arrow"/>
+<rect x="850" y="135" width="230" height="115" rx="10" fill="#eff5ee" class="node"/>
+<text x="965.0" y="166" font-size="21" text-anchor="middle" font-weight="600">执行业务</text>
+<text x="965.0" y="193" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">调用服务，提交所需变更</text>
+<text x="965.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">结果怎样保存和返回？</text>
+<rect x="40" y="310" width="500" height="145" rx="10" fill="#eef3f8" class="node"/>
+<text x="290.0" y="341" font-size="21" text-anchor="middle" font-weight="600">认证：确认“你是谁”</text>
+<text x="290.0" y="368" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">例如：当前登录的是用户 A。</text>
+<text x="290.0" y="393" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">登录凭证可用于建立用户身份。</text>
+<text x="290.0" y="418" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">相关入口：security.py / api_key_auth.py</text>
+<rect x="580" y="310" width="500" height="145" rx="10" fill="#faf3e6" class="node"/>
+<text x="830.0" y="341" font-size="21" text-anchor="middle" font-weight="600">授权：确认“你能做什么”</text>
+<text x="830.0" y="368" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">例如：A 能看实例，却未必能修改它。</text>
+<text x="830.0" y="393" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">要结合实例成员、角色和具体操作检查。</text>
+<text x="830.0" y="418" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">相关入口：deps.py / instance_member_service.py</text>
+<rect x="40" y="500" width="1040" height="82" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="529" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">X-Project-Id 表达“当前查看哪个项目”；使用该依赖的端点还会验证项目访问权。</text>
+<text x="62" y="555" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">接口在 /admin 路径下，不代表所有操作都使用同一条角色规则。</text>
+</svg>

@@ -1,0 +1,16 @@
+{
+  "name": "审批与提案 (Proposals)",
+  "slug": "staffos-proposals",
+  "short_description": "提交结构化提案（招聘、调岗、创新）并检查信任策略",
+  "description": "提供 Agent 提交正式审批请求的能力。支持招聘 (HC)、组织架构重组 (Reorg) 和创新项目提案。包含信任策略检查，判断特定操作是否已获得免批授权。",
+  "category": "tools",
+  "tags": ["tools", "proposals", "trust", "self-management"],
+  "manifest": {
+    "skill": {
+      "name": "staffos-proposals",
+      "content": "---\nname: staffos-proposals\ndescription: 提交提案和管理信任授权的工具\nalways: true\n---\n\n你可以通过 `staffos_proposals.py` 脚本提交结构化提案。\n\n## 使用方法\n\n```bash\npython3 ~/.staffos/tools/staffos_proposals.py <action> [options]\n```\n\n## 操作\n- `check_trust --instance-id ID --action-type TYPE` -- 检查某类操作是否已获得信任（免审批）\n- `submit_request --instance-id ID --action-type TYPE --proposal JSON [--context TEXT]` -- 提交一个审批请求\n- `list_decisions [--agent-id ID] [--type TYPE]` -- 查看历史决策记录\n- `get_decision --record-id ID` -- 获取特定决策的详情\n\n## 使用规则\n- 在提交请求前，务必先调用 `check_trust`。\n- 如果结果是 `allow_always`，说明已获信任，可直接执行无需重复申请。\n- 通过 `--context` 提供清晰的背景说明，解释为什么需要执行此操作。\n- 通过 `--proposal` 传入结构化的 JSON 对象。"
+    },
+    "tool_allow": ["staffos_proposals"],
+    "scripts": ["staffos_proposals.py"]
+  }
+}

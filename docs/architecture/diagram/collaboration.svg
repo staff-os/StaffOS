@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">统一任务入口：先判断，再决定谁来做</title><desc id="desc">按 route_of 的优先级读：先判断澄清，再判断自办，最后看是否选出了员工。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="650" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">统一任务入口：先判断，再决定谁来做</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">按 route_of 的优先级读：先判断澄清，再判断自办，最后看是否选出了员工。</text>
+<rect x="370" y="120" width="380" height="82" rx="10" fill="#eef3f8" class="node"/>
+<text x="560.0" y="151" font-size="21" text-anchor="middle" font-weight="600">用户提出需求</text>
+<text x="560.0" y="178" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">例如：分析资料并生成报告</text>
+<path d="M 560 204 L 560 248" class="arrow"/>
+<rect x="370" y="250" width="380" height="86" rx="10" fill="#eff5ee" class="node"/>
+<text x="560.0" y="281" font-size="21" text-anchor="middle" font-weight="600">召回候选员工，生成计划</text>
+<text x="560.0" y="308" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">matcher → planner → orchestrator</text>
+<path d="M 460 338 L 460 370 L 200 370 L 200 410" class="arrow"/>
+<path d="M 560 338 L 560 410" class="arrow"/>
+<path d="M 660 338 L 660 370 L 920 370 L 920 410" class="arrow"/>
+<rect x="40" y="412" width="320" height="132" rx="10" fill="#faf3e6" class="node"/>
+<text x="200.0" y="443" font-size="21" text-anchor="middle" font-weight="600">需要澄清，而且有问题</text>
+<text x="200.0" y="470" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">先问用户缺少的信息</text>
+<text x="200.0" y="495" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">回答后再判断如何处理</text>
+<rect x="400" y="412" width="320" height="132" rx="10" fill="#eff5ee" class="node"/>
+<text x="560.0" y="443" font-size="21" text-anchor="middle" font-weight="600">自办，或未选出员工</text>
+<text x="560.0" y="470" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">通用助手接下任务</text>
+<text x="560.0" y="495" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">仍需检查助手是否可用</text>
+<rect x="760" y="412" width="320" height="132" rx="10" fill="#eef3f8" class="node"/>
+<text x="920.0" y="443" font-size="21" text-anchor="middle" font-weight="600">其余情况：选出了员工</text>
+<text x="920.0" y="470" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">建立协作空间并邀请员工</text>
+<text x="920.0" y="495" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">派单执行，再汇总与评估</text>
+<rect x="40" y="580" width="1040" height="56" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="609" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">调度过程记在 DispatchRun；员工的实际执行记在 AgentRun，二者是不同对象。</text>
+</svg>

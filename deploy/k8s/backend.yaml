@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: staffos-backend
+  labels:
+    app: staffos-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: staffos-backend
+  template:
+    metadata:
+      labels:
+        app: staffos-backend
+    spec:
+      imagePullSecrets:
+        - name: cr-pull-secret
+      containers:
+        - name: staffos-backend
+          image: <YOUR_REGISTRY>/<YOUR_NAMESPACE>/staffos-backend:20260227-a195b8d
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: staffos-backend-env
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          readinessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /api/v1/health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: staffos-backend
+  labels:
+    app: staffos-backend
+spec:
+  type: ClusterIP
+  selector:
+    app: staffos-backend
+  ports:
+    - port: 8000
+      targetPort: 8000
+      protocol: TCP

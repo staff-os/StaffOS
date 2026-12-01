@@ -1,0 +1,31 @@
+{
+  "name": "staffos",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenClaw channel plugin for StaffOS workspace messaging",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "scripts": {
+    "build": "esbuild index.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/index.cjs --external:openclaw --external:openclaw/plugin-sdk",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.3",
+    "openclaw": "workspace:*",
+    "vitest": "^4.0.18"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "channel": {
+      "id": "staffos",
+      "label": "StaffOS",
+      "selectionLabel": "StaffOS Workspace",
+      "docsPath": "/channels/staffos",
+      "blurb": "StaffOS workspace messaging channel.",
+      "aliases": ["cb"]
+    }
+  }
+}

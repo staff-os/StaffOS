@@ -1,0 +1,335 @@
+/* ============================================================
+   React Flow theme overrides — adapts @xyflow/react to the
+   workbench design token system (see globals.css).
+   ============================================================ */
+
+/* React Flow root container */
+.react-flow {
+  --xy-background-color: var(--panel-2);
+  background: var(--panel-2);
+}
+
+/* Background pattern dots */
+.react-flow__background {
+  background-color: var(--panel-2);
+}
+
+/* ── Nodes ── */
+
+.react-flow__node-sopNode {
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.react-flow__node-sopNode .react-flow__handle {
+  opacity: 0;
+  transition: opacity var(--dur-sm) var(--ease-out);
+}
+
+.react-flow__node-sopNode:hover .react-flow__handle,
+.react-flow__node-sopNode.selected .react-flow__handle {
+  opacity: 1;
+}
+
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--panel);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.react-flow__handle-left {
+  left: -5px;
+}
+
+.react-flow__handle-right {
+  right: -5px;
+}
+
+.react-flow__handle.connectionindicator {
+  cursor: crosshair;
+}
+
+/* ── Edges ── */
+
+.react-flow__edge-path {
+  stroke: var(--border-strong);
+  stroke-width: 1.5;
+}
+
+.react-flow__edge.selected .react-flow__edge-path,
+.react-flow__edge:hover .react-flow__edge-path {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.react-flow__edge .react-flow__edge-text {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--text-2);
+}
+
+.react-flow__edge .react-flow__edge-textbg {
+  fill: var(--panel);
+  width: 100%;
+  height: 100%;
+  filter: blur(1px);
+}
+
+.react-flow__edge.selected .react-flow__edge-text {
+  fill: var(--accent-strong);
+}
+
+/* Animated edge (when condition is set) */
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke-dasharray: 5;
+  animation: wbv2-dash 1s linear infinite;
+}
+
+@keyframes wbv2-dash {
+  to {
+    stroke-dashoffset: -10;
+  }
+}
+
+/* ── Controls (zoom buttons) ── */
+
+.react-flow__controls {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.react-flow__controls-button {
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-1);
+  width: 28px;
+  height: 28px;
+  transition: background var(--dur-xs) ease;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--hover);
+}
+
+.react-flow__controls-button svg {
+  fill: var(--text-1);
+  width: 14px;
+  height: 14px;
+}
+
+/* ── MiniMap ── */
+
+.react-flow__minimap {
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.react-flow__minimap-mask {
+  fill: rgba(0, 0, 0, 0.08);
+}
+
+/* ── Selection / attribution ── */
+
+.react-flow__selection {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+/* ── Node card custom styles ── */
+
+.sop-node-card {
+  min-width: 160px;
+  max-width: 240px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--panel);
+  padding: 10px 14px;
+  transition: border-color var(--dur-sm) var(--ease-out),
+    box-shadow var(--dur-sm) var(--ease-out);
+  cursor: grab;
+}
+
+.sop-node-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 2px 12px rgba(91, 141, 239, 0.15);
+}
+
+.sop-node-card.selected {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+
+.sop-node-card.dragging {
+  cursor: grabbing;
+  opacity: 0.85;
+}
+
+/* Node type color accents */
+.sop-node-card[data-node-type='collect_info'] {
+  border-left: 3px solid var(--accent);
+}
+
+.sop-node-card[data-node-type='execute_action'] {
+  border-left: 3px solid var(--success);
+}
+
+.sop-node-card[data-node-type='decision'] {
+  border-left: 3px solid var(--warning);
+}
+
+.sop-node-card[data-node-type='terminal'] {
+  border-left: 3px solid var(--danger);
+}
+
+.sop-node-card-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-0);
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.sop-node-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-2);
+}
+
+.sop-node-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 500;
+  background: var(--panel-2);
+  color: var(--text-2);
+}
+
+.sop-node-card-num {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+/* Node toolbar (hover actions) */
+.sop-node-toolbar {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.sop-node-toolbar-btn {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--text-2);
+  transition: background var(--dur-xs) ease, color var(--dur-xs) ease;
+}
+
+.sop-node-toolbar-btn:hover {
+  background: var(--hover);
+  color: var(--text-0);
+}
+
+.sop-node-toolbar-btn.danger:hover {
+  background: var(--danger);
+  color: #fff;
+}
+
+/* ── Canvas top toolbar ── */
+
+.sop-canvas-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Drawer (node property panel) ── */
+
+.sop-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+}
+
+.sop-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 400px;
+  z-index: 101;
+  background: var(--panel);
+  border-left: 1px solid var(--border);
+  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  animation: sop-drawer-in var(--dur-md) var(--ease-out);
+}
+
+@keyframes sop-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.sop-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.sop-drawer-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-0);
+}
+
+.sop-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px 20px;
+}
+
+.sop-drawer-footer {
+  flex: none;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+}

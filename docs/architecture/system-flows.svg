@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 455" role="img" aria-labelledby="title desc">
+<title id="title">StaffOS 的三条主链路</title><desc id="desc">创建员工沿部署管道选择宿主或独占算力。聊天经会话 API 和实例隧道到员工。模型调用由独立网关选择凭证并访问上游。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#585752" stroke-width="1.4"/></marker></defs>
+<style>text{fill:#33332f;font-family:'Microsoft YaHei','Noto Sans CJK SC',sans-serif}.h{font-size:29px;font-weight:700}.s{font-size:15px;fill:#65645e}.t{font-size:20px;font-weight:600}.box{stroke:#78756e;stroke-width:1.35}.wire{stroke:#585752;stroke-width:1.6;fill:none;marker-end:url(#arrow)}</style>
+<rect width="1000" height="455" rx="14" fill="white"/><text x="32" y="48" class="h">一个平台，三条不同的链路</text><text x="33" y="77" class="s">沿箭头读一次业务动作；底部列出该动作留下的证据。</text>
+<g class="box"><rect x="32" y="109" width="246" height="74" rx="9" fill="#f4f3ee"/><rect x="365" y="109" width="270" height="74" rx="9" fill="#eff5ee"/><rect x="722" y="109" width="246" height="74" rx="9" fill="#faf4e9"/>
+<rect x="32" y="211" width="246" height="74" rx="9" fill="#f4f3ee"/><rect x="365" y="211" width="270" height="74" rx="9" fill="#eff5ee"/><rect x="722" y="211" width="246" height="74" rx="9" fill="#faf4e9"/>
+<rect x="32" y="313" width="246" height="74" rx="9" fill="#faf4e9"/><rect x="365" y="313" width="270" height="74" rx="9" fill="#edf2f7"/><rect x="722" y="313" width="246" height="74" rx="9" fill="#f4f3ee"/></g>
+<g class="wire"><path d="M282 146 Q320 144 358 146"/><path d="M639 146 Q678 148 715 146"/><path d="M282 248 Q320 247 358 248"/><path d="M639 248 Q678 249 715 248"/><path d="M282 350 Q320 348 358 350"/><path d="M639 350 Q678 352 715 350"/></g>
+<g text-anchor="middle"><text x="155" y="140" class="t">工作台 · 创建员工</text><text x="155" y="165" class="s">选择引擎与环境</text><text x="500" y="140" class="t">后端 · 部署管道</text><text x="500" y="165" class="s">登记实例，再异步部署</text><text x="845" y="140" class="t">目标算力</text><text x="845" y="165" class="s">客居宿主 / 独占资源</text>
+<text x="155" y="242" class="t">工作台 · 单聊</text><text x="155" y="267" class="s">发送输入，订阅 SSE</text><text x="500" y="242" class="t">后端 · 会话与隧道</text><text x="500" y="267" class="s">派发请求，记录运行事件</text><text x="845" y="242" class="t">员工引擎</text><text x="845" y="267" class="s">经主动回连的隧道收发</text>
+<text x="155" y="344" class="t">员工 / 平台</text><text x="155" y="369" class="s">请求模型推理</text><text x="500" y="344" class="t">LLM Proxy</text><text x="500" y="369" class="s">识别主体，选择凭证</text><text x="845" y="344" class="t">模型上游</text><text x="845" y="369" class="s">返回推理结果与可用的用量</text></g>
+<path d="M32 410 H968" stroke="#dddcd5"/><text x="33" y="437" class="s">追踪证据：部署看 deploy_id　·　执行看 run_id 与 event_id　·　模型调用看 LlmUsageLog</text>
+</svg>

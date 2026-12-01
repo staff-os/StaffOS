@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 905" role="img" aria-labelledby="title desc">
+<title id="title">模型代理：这次调用用谁的凭证？</title><desc id="desc">从调用主体开始选择；未通过认证、缺少目标 Key 或系统额度不足时返回错误。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="905" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">模型代理：这次调用用谁的凭证？</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">从调用主体开始选择；未通过认证、缺少目标 Key 或系统额度不足时返回错误。</text>
+<rect x="340" y="120" width="440" height="80" rx="10" fill="#eef3f8" class="node"/>
+<text x="560.0" y="151" font-size="21" text-anchor="middle" font-weight="600">识别代理 token</text>
+<text x="560.0" y="178" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">平台自身调用，或某个员工实例调用</text>
+<path d="M 450 202 L 450 235 L 190 235 L 190 310" class="arrow"/>
+<text x="268" y="221" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">平台专用凭证</text>
+<path d="M 670 202 L 670 270" class="arrow"/>
+<text x="730" y="238" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">实例凭证</text>
+<rect x="40" y="312" width="300" height="132" rx="10" fill="#eff5ee" class="node"/>
+<text x="190.0" y="343" font-size="21" text-anchor="middle" font-weight="600">平台自身</text>
+<text x="190.0" y="370" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">取有效的 SystemLlmKey</text>
+<text x="190.0" y="395" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">检查这把系统 Key 的额度</text>
+<text x="190.0" y="420" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">不归到具体用户和实例</text>
+<rect x="420" y="274" width="660" height="100" rx="10" fill="#eff5ee" class="node"/>
+<text x="750.0" y="305" font-size="21" text-anchor="middle" font-weight="600">员工实例：先确定 key_source</text>
+<text x="750.0" y="332" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">实例配置 → 创建者默认配置 → 缺省 org</text>
+<text x="750.0" y="357" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">这里查的是实例创建者的配置</text>
+<path d="M 580 376 L 580 440" class="arrow"/>
+<text x="510" y="410" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">org：系统来源</text>
+<path d="M 900 376 L 900 440" class="arrow"/>
+<text x="951" y="410" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">个人来源</text>
+<rect x="420" y="444" width="300" height="132" rx="10" fill="#faf3e6" class="node"/>
+<text x="570.0" y="475" font-size="21" text-anchor="middle" font-weight="600">系统 Key</text>
+<text x="570.0" y="502" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">查有效的 SystemLlmKey</text>
+<text x="570.0" y="527" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">检查系统额度</text>
+<text x="570.0" y="552" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">记录实例及创建者</text>
+<rect x="780" y="444" width="300" height="132" rx="10" fill="#faf3e6" class="node"/>
+<text x="930.0" y="475" font-size="21" text-anchor="middle" font-weight="600">个人 Key</text>
+<text x="930.0" y="502" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">查创建者的 UserLlmKey</text>
+<text x="930.0" y="527" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">可用实例连接参数覆盖</text>
+<text x="930.0" y="552" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">记录实例及创建者</text>
+<path d="M 190 446 L 190 620 L 500 620 L 500 661" class="arrow"/>
+<path d="M 570 578 L 570 661" class="arrow"/>
+<path d="M 930 578 L 930 620 L 640 620 L 640 661" class="arrow"/>
+<rect x="340" y="665" width="440" height="110" rx="10" fill="#eef3f8" class="node"/>
+<text x="560.0" y="696" font-size="21" text-anchor="middle" font-weight="600">适配协议、发起模型调用</text>
+<text x="560.0" y="723" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">普通 HTTP / Gemini 转换 / Codex CLI</text>
+<text x="560.0" y="748" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">返回结果，并处理用量记录</text>
+<rect x="40" y="815" width="1040" height="56" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="844" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">选择个人 Key 时，代码按 instance.created_by 查找；当前提问者不会因此自动变成付费主体。</text>
+</svg>

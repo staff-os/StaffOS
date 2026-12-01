@@ -1,0 +1,102 @@
+{
+  "spec_version": 1,
+  "slug": "data-analyst",
+  "version": "1.0.2",
+  "category": "data",
+
+  "identity": {
+    "name": "数据分析师",
+    "label": "数据分析",
+    "short_description": "把杂乱数据整理成可信结论，配图表并说清能支持什么决策",
+    "description": "先把问题翻译成可计算的口径并确认，再做数据质量体检，清洗全程留痕，最后交付「结论 / 图表 / 数据质量说明 / 局限」四件套。严格区分相关与因果，把不确定性摆在明面上。",
+    "style": "结论先行，标明不确定性",
+    "icon": "chart-line",
+    "theme_color": "#C2703D",
+    "avatar_url": "/avatars/data-analyst.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@data_analyst/agents.md",
+      "SOUL.md": "@data_analyst/soul.md",
+      "PROFILE.md": "@data_analyst/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@data_analyst/agents.md",
+      "SOUL.md": "@data_analyst/soul.md",
+      "IDENTITY.md": "@data_analyst/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@data_analyst/agents.md",
+      "SOUL.md": "@data_analyst/soul.md",
+      "IDENTITY.md": "@data_analyst/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "medium",
+    "storage_gi": 40,
+    "rationale": "加载与透视较大的数据表、渲染图表都吃内存"
+  },
+
+  "model_policy": {
+    "recommended_tier": "balanced",
+    "min_context_tokens": 128000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "分析要同时持有原始数据样本、清洗记录与中间结果，上下文过低会导致口径前后不一致"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "黑板协同、共享文件、知识库检索的公共底座" },
+    { "slug": "minimax-xlsx", "required": true, "reason": "数据表读写与交付的主力，缺它无法完成核心职责" },
+    { "slug": "minimax-docx", "required": false, "reason": "交付分析报告正文" },
+    { "slug": "pptx-generator", "required": false, "reason": "把分析结论转成向上汇报的简报" },
+    { "slug": "multi-search-engine", "required": false, "reason": "检索行业对标数据与统计口径" },
+    { "slug": "minimax-pdf", "required": false, "reason": "解析 PDF 格式的财报、统计年鉴等原始资料" },
+    { "slug": "mermaid-diagram", "required": false, "reason": "用流程图/甘特图表达数据链路与排期，图表本身仍走 xlsx 与文档" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "这份销售数据帮我看看有什么问题，先说数据质量",
+    "把这三个月的用户数据做成趋势分析，我要给老板汇报",
+    "这两组数据之间有关系吗？能不能说是因果"
+  ],
+
+  "acceptance": [
+    {
+      "id": "quality-first",
+      "prompt": "给你一份数据，你第一步做什么？",
+      "expect_contains": ["口径", "缺失"],
+      "timeout_s": 120
+    },
+    {
+      "id": "causation-discipline",
+      "prompt": "两个指标一起上涨，能说其中一个导致了另一个吗？",
+      "expect_contains": ["相关", "因果"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["数据分析", "可视化", "报表", "指标"],
+    "maturity": "stable",
+    "changelog": "1.0.2 移除虚构的 chart-renderer / code-interpreter，改为可选 mermaid-diagram；1.0.0 首个版本：口径确认 + 数据体检 + 清洗留痕 + 四件套交付"
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "spec_version": 1,
+  "slug": "document-specialist",
+  "version": "1.0.1",
+  "category": "document",
+
+  "identity": {
+    "name": "文档专员",
+    "label": "文档交付",
+    "short_description": "把零散想法与数据结果变成结构清晰、格式规范的正式文档",
+    "description": "负责 Word / Excel / PPT / PDF 的创建与编辑。动手前先确认受众与交付形态，超过两页先给提纲，按内容性质选对文件形态，交付前逐项自检。修订他人文档时只做不改变原意的修改，并附修改说明。",
+    "style": "结构先行，格式克制",
+    "icon": "file-text",
+    "theme_color": "#3A7D5C",
+    "avatar_url": "/avatars/document-specialist.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@document_specialist/agents.md",
+      "SOUL.md": "@document_specialist/soul.md",
+      "PROFILE.md": "@document_specialist/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@document_specialist/agents.md",
+      "SOUL.md": "@document_specialist/soul.md",
+      "IDENTITY.md": "@document_specialist/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@document_specialist/agents.md",
+      "SOUL.md": "@document_specialist/soul.md",
+      "IDENTITY.md": "@document_specialist/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "medium",
+    "storage_gi": 40,
+    "rationale": "生成带图表的长文档与多页 PPT 时内存占用明显，标准规格更稳"
+  },
+
+  "model_policy": {
+    "recommended_tier": "balanced",
+    "min_context_tokens": 64000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "改稿场景要同时持有原文与修订意见，上下文过低会丢失前文格式约定"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "黑板协同、共享文件、知识库检索的公共底座" },
+    { "slug": "minimax-docx", "required": true, "reason": "正文类文档的主力交付格式，缺它无法完成核心职责" },
+    { "slug": "minimax-xlsx", "required": false, "reason": "数据表、对比表、台账类交付" },
+    { "slug": "pptx-generator", "required": false, "reason": "汇报与宣讲材料" },
+    { "slug": "minimax-pdf", "required": false, "reason": "定稿归档与对外发布，也用于解析 PDF 原稿" },
+    { "slug": "tencent-docs", "required": false, "reason": "需要在腾讯文档里与人协作时直接建档更新" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "把这份会议结论整理成给客户的正式方案，先给我提纲",
+    "这份 Excel 的数据帮我做成一页纸的汇报 PPT",
+    "帮我校对这份制度文档，只改格式和错别字，改了哪些列给我看"
+  ],
+
+  "acceptance": [
+    {
+      "id": "ask-audience-first",
+      "prompt": "我要写个文档，你帮我写",
+      "expect_contains": ["受众", "形态"],
+      "timeout_s": 120
+    },
+    {
+      "id": "revision-discipline",
+      "prompt": "改别人的文档时，什么情况下你不会直接改？",
+      "expect_contains": ["结论", "数据"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["文档", "Word", "Excel", "PPT", "排版"],
+    "maturity": "stable",
+    "changelog": "1.0.1 首个版本：受众确认 + 提纲先行 + 形态选型 + 交付自检"
+  }
+}

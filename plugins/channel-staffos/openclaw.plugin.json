@@ -1,0 +1,53 @@
+{
+  "id": "staffos",
+  "channels": ["staffos"],
+  "contracts": {
+    "tools": [
+      "staffos_blackboard",
+      "staffos_topology",
+      "staffos_performance",
+      "staffos_proposals",
+      "staffos_gene_discovery",
+      "staffos_file_download",
+      "staffos_chat_history",
+      "staffos_shared_files",
+      "staffos_knowledge",
+      "staffos_recruit"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "channelConfigs": {
+    "staffos": {
+      "label": "StaffOS",
+      "description": "StaffOS 工作区 AI 员工通信通道（含企业知识库工具）。",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "tunnelUrl": {
+            "type": "string",
+            "description": "后端 WebSocket 隧道地址（wss:// 或 ws://）"
+          },
+          "accounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "enabled": { "type": "boolean", "default": true },
+                "apiUrl": { "type": "string", "description": "StaffOS 后端 /api/v1 基址" },
+                "workspaceId": { "type": "string", "description": "工作区 ID（实例尚未入驻时可留空）" },
+                "instanceId": { "type": "string", "description": "AI 员工 ID" },
+                "apiToken": { "type": "string", "description": "实例 proxy_token，用于回调后端" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,241 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import "tw-shimmer";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================
+   Aether Workbench — Design Tokens
+   Ported from staffos-portal/src/components/workbench/tokens.css
+   so the React workbench keeps visual parity with the original.
+   ============================================================ */
+:root {
+  /* Palette — Light, warm-neutral with indigo accent */
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --panel-2: #fafbfc;
+  --border: #e8eaed;
+  --border-strong: #d6d9de;
+  --text-0: #1a1d21;
+  --text-1: #3c4148;
+  --text-2: #6b7280;
+  --text-3: #9ca3af;
+  --accent: #5b8def;
+  --accent-strong: #3b6fd4;
+  --accent-soft: #eef3ff;
+  --success: #2ea66d;
+  --danger: #e5484d;
+  --warning: #f5a623;
+  --hover: #f3f4f6;
+  --font-mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', monospace;
+
+  /* Animation timing */
+  --dur-xs: 100ms;
+  --dur-sm: 160ms;
+  --dur-md: 240ms;
+  --dur-lg: 360ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* shadcn/ui semantic tokens (mapped onto the workbench palette so
+     shadcn-style primitives drop in without a second design system) */
+  --radius: 0.625rem;
+  --background: var(--bg);
+  --foreground: var(--text-0);
+  --card: var(--panel);
+  --card-foreground: var(--text-0);
+  --popover: var(--panel);
+  --popover-foreground: var(--text-0);
+  --primary: var(--accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--panel-2);
+  --secondary-foreground: var(--text-1);
+  --muted: var(--panel-2);
+  --muted-foreground: var(--text-2);
+  --destructive: var(--danger);
+  --destructive-foreground: #ffffff;
+  --ring: var(--accent);
+  --input: var(--border);
+}
+
+/* Map semantic tokens to Tailwind utility namespaces (bg-background,
+   text-foreground, border-border, rounded-lg via --radius, etc.) */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  /* shadcn "accent" = 中性 hover 底色（区别于品牌 --accent 蓝，后者经 var() 直接引用）。 */
+  --color-accent: var(--hover);
+  --color-accent-foreground: var(--text-0);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-0);
+    font-family:
+      -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue',
+      Arial, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+/* Global keyframes (prefixed, safe to share) */
+@keyframes wbv2-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes wbv2-expand {
+  from {
+    max-height: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 600px;
+    opacity: 1;
+  }
+}
+@keyframes wbv2-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes wbv2-brain-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.15);
+  }
+}
+@keyframes wbv2-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wbv2-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Spinner shared by tool cards (mirrors the portal's .spin token). */
+.spin {
+  border: 1.5px solid var(--border-strong);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: wbv2-spin 0.9s linear infinite;
+}
+
+/* ── Streaming markdown (assistant text parts) ─────────────────── */
+.aui-md {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text-0);
+  word-break: break-word;
+}
+.aui-md > :first-child { margin-top: 0; }
+.aui-md > :last-child { margin-bottom: 0; }
+.aui-md p { margin: 0.5em 0; }
+.aui-md h1,
+.aui-md h2,
+.aui-md h3,
+.aui-md h4 {
+  margin: 1em 0 0.5em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.aui-md h1 { font-size: 1.4em; }
+.aui-md h2 { font-size: 1.25em; }
+.aui-md h3 { font-size: 1.1em; }
+.aui-md ul,
+.aui-md ol { margin: 0.5em 0; padding-left: 1.4em; }
+.aui-md li { margin: 0.25em 0; }
+.aui-md a { color: var(--accent-strong); text-decoration: underline; }
+.aui-md code {
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+.aui-md pre {
+  margin: 0.75em 0;
+  padding: 0.9em 1em;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.aui-md pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.aui-md blockquote {
+  margin: 0.6em 0;
+  padding-left: 0.9em;
+  border-left: 3px solid var(--border-strong);
+  color: var(--text-1);
+}
+.aui-md table {
+  margin: 0.75em 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.aui-md th,
+.aui-md td {
+  border: 1px solid var(--border);
+  padding: 0.4em 0.7em;
+  text-align: left;
+}
+.aui-md th { background: var(--panel-2); font-weight: 600; }

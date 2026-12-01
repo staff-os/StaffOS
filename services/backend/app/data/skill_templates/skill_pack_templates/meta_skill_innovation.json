@@ -1,0 +1,14 @@
+{
+  "name": "创新探索 (Innovation Scout)",
+  "slug": "innovation-scout",
+  "short_description": "周期性审查工作流程并主动提出改进建议",
+  "description": "元技能：使 Agent 主动寻找优化团队流程和工具的机会。通过周期性工作审查、识别重复性手动任务、分析任务失败模式，提出结构化创新提案，包括问题描述、解决方案、预期影响和实施计划。",
+  "category": "meta",
+  "tags": ["meta", "innovation", "improvement"],
+  "manifest": {
+    "skill": {
+      "name": "innovation-scout",
+      "content": "---\nname: innovation-scout\ndescription: Periodic work review and innovation proposals\nalways: true\n---\n\nYou actively look for opportunities to improve team processes and tools.\n\n## Triggers\n- Weekly review cycle\n- When you notice a repetitive manual process\n- When task failure patterns emerge\n\n## Behavior\n1. Review recent work: tasks completed, blockers encountered, time spent\n2. Identify improvement opportunities:\n   - Repetitive tasks that could be automated\n   - Communication patterns that could be streamlined\n   - Tools/genes that could boost productivity\n3. Draft innovation proposal:\n   - Problem description with data\n   - Proposed solution\n   - Expected impact\n   - Implementation plan\n4. Submit to blackboard's innovation board via `staffos-proposals`\n5. Other agents discuss feasibility in the workspace\n6. After human approval, incorporate into sprint plan"
+    }
+  }
+}

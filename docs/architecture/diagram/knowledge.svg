@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" role="img" aria-labelledby="title desc">
+<title id="title">知识库：资料先准备好，问题再来检索</title><desc id="desc">图示内置知识库；外部知识库会调用外部检索接口。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="650" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">知识库：资料先准备好，问题再来检索</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">图示内置知识库；外部知识库会调用外部检索接口。</text>
+<text x="40" y="132" font-size="21" text-anchor="start" font-weight="600">资料准备</text>
+<rect x="40" y="160" width="230" height="100" rx="10" fill="#eff5ee" class="node"/>
+<text x="155.0" y="191" font-size="21" text-anchor="middle" font-weight="600">保存原件</text>
+<text x="155.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">文件内容 + 文档记录</text>
+<path d="M 272 210 L 303 210" class="arrow"/>
+<rect x="310" y="160" width="230" height="100" rx="10" fill="#eff5ee" class="node"/>
+<text x="425.0" y="191" font-size="21" text-anchor="middle" font-weight="600">提取和切块</text>
+<text x="425.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">把长文拆成较小片段</text>
+<path d="M 542 210 L 573 210" class="arrow"/>
+<rect x="580" y="160" width="230" height="100" rx="10" fill="#eff5ee" class="node"/>
+<text x="695.0" y="191" font-size="21" text-anchor="middle" font-weight="600">计算向量</text>
+<text x="695.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">用数字表示片段内容</text>
+<path d="M 812 210 L 843 210" class="arrow"/>
+<rect x="850" y="160" width="230" height="100" rx="10" fill="#eff5ee" class="node"/>
+<text x="965.0" y="191" font-size="21" text-anchor="middle" font-weight="600">保存分块</text>
+<text x="965.0" y="218" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">文字、来源和可用向量</text>
+<rect x="40" y="295" width="1040" height="72" rx="10" fill="#faf3e6" class="node"/>
+<text x="62" y="324" font-size="18" text-anchor="start" font-weight="600">向量化失败时，文字分块仍可能保存并进入 ready。</text>
+<text x="62" y="349" font-size="17" text-anchor="start" font-weight="400">所以要同时看处理阶段、错误提示和有向量的分块数。</text>
+<text x="40" y="417" font-size="21" text-anchor="start" font-weight="600">用户检索（通过访问检查后）</text>
+<rect x="40" y="445" width="230" height="100" rx="10" fill="#eef3f8" class="node"/>
+<text x="155.0" y="476" font-size="21" text-anchor="middle" font-weight="600">提出问题</text>
+<text x="155.0" y="503" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">例如：关键结论是什么？</text>
+<path d="M 272 495 L 303 495" class="arrow"/>
+<rect x="310" y="445" width="230" height="100" rx="10" fill="#eef3f8" class="node"/>
+<text x="425.0" y="476" font-size="21" text-anchor="middle" font-weight="600">按配置检索</text>
+<text x="425.0" y="503" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">关键词 / 向量 / 混合</text>
+<path d="M 542 495 L 573 495" class="arrow"/>
+<rect x="580" y="445" width="230" height="100" rx="10" fill="#eef3f8" class="node"/>
+<text x="695.0" y="476" font-size="21" text-anchor="middle" font-weight="600">筛选候选片段</text>
+<text x="695.0" y="503" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">按配置过滤、可选重排</text>
+<path d="M 812 495 L 843 495" class="arrow"/>
+<rect x="850" y="445" width="230" height="100" rx="10" fill="#eef3f8" class="node"/>
+<text x="965.0" y="476" font-size="21" text-anchor="middle" font-weight="600">返回结果</text>
+<text x="965.0" y="503" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">片段内容及来源信息</text>
+<rect x="40" y="580" width="1040" height="56" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="609" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">向量不可用时存在关键词回退路径；返回结果时还要看实际采用的检索方式。</text>
+</svg>

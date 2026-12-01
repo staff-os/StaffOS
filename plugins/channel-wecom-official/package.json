@@ -1,0 +1,16 @@
+{
+  "name": "openclaw-channel-wecom-official-builtin",
+  "version": "0.1.0",
+  "private": true,
+  "description": "StaffOS built-in wrapper for the official WeCom OpenClaw plugin.",
+  "main": "index.ts",
+  "keywords": [
+    "openclaw",
+    "staffos",
+    "wecom",
+    "channel"
+  ],
+  "dependencies": {
+    "@wecomteam/wecom-openclaw-plugin": "latest"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "自我重组优化 (Self Reorg)",
+  "slug": "self-reorg",
+  "short_description": "检查任务协作问题并提出改进建议",
+  "description": "根据工作区任务和共享黑板检查阻塞事项，并提出协作改进建议。",
+  "category": "meta",
+  "tags": ["meta", "organization"],
+  "manifest": {
+    "skill": {
+      "name": "self-reorg",
+      "content": "---\nname: self-reorg\ndescription: Review coordination problems using the workspace tasks and shared blackboard.\nalways: true\n---\n\nReview blocked tasks and missing handoffs in the workspace. When you find a recurring problem, summarize the evidence and suggest who can act on it. Post the suggestion on the shared blackboard for the team to review.\n"
+    }
+  }
+}

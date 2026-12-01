@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 900" role="img" aria-labelledby="title desc">
+<title id="title">从一句话到一轮执行：消息怎样往返</title><desc id="desc">时间向下；实线表示发起动作，虚线表示回传。图中省略模型与工具的内部步骤。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="900" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">从一句话到一轮执行：消息怎样往返</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">时间向下；实线表示发起动作，虚线表示回传。图中省略模型与工具的内部步骤。</text>
+<rect x="50" y="120" width="200" height="74" rx="10" fill="#eef3f8" class="node"/>
+<text x="150.0" y="151" font-size="21" text-anchor="middle" font-weight="600">浏览器</text>
+<text x="150.0" y="178" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">看进度</text>
+<path d="M150 196 V748" stroke="#b1aea6" stroke-dasharray="6 6" fill="none"/>
+<rect x="340" y="120" width="200" height="74" rx="10" fill="#eff5ee" class="node"/>
+<text x="440.0" y="151" font-size="21" text-anchor="middle" font-weight="600">后端</text>
+<text x="440.0" y="178" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">派任务、处理事件</text>
+<path d="M440 196 V748" stroke="#b1aea6" stroke-dasharray="6 6" fill="none"/>
+<rect x="630" y="120" width="200" height="74" rx="10" fill="#f5f4f0" class="node"/>
+<text x="730.0" y="151" font-size="21" text-anchor="middle" font-weight="600">数据库</text>
+<text x="730.0" y="178" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">保存记录</text>
+<path d="M730 196 V748" stroke="#b1aea6" stroke-dasharray="6 6" fill="none"/>
+<rect x="890" y="120" width="200" height="74" rx="10" fill="#faf3e6" class="node"/>
+<text x="990.0" y="151" font-size="21" text-anchor="middle" font-weight="600">员工引擎</text>
+<text x="990.0" y="178" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">执行工作</text>
+<path d="M990 196 V748" stroke="#b1aea6" stroke-dasharray="6 6" fill="none"/>
+<path d="M 990 239 L 440 239" class="arrow"/>
+<text x="715.0" y="226" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">0  员工主动回连，认证后等待工作</text>
+<path d="M 150 311 L 440 311" class="arrow"/>
+<text x="295.0" y="298" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">1  提交消息</text>
+<path d="M 440 368 L 730 368" class="arrow"/>
+<text x="585.0" y="355" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">2  保存用户输入</text>
+<path d="M 440 425 L 990 425" class="arrow"/>
+<text x="715.0" y="412" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">3  沿隧道发送 chat.request</text>
+<path d="M 990 484 L 440 484" class="arrow" stroke-dasharray="6 5"/>
+<text x="715.0" y="471" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">4  回传文本、工具和审批等事件</text>
+<path d="M 440 543 L 730 543" class="arrow"/>
+<text x="585.0" y="530" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">5  保存运行事件</text>
+<path d="M 440 600 L 150 600" class="arrow" stroke-dasharray="6 5"/>
+<text x="295.0" y="587" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">6  用 SSE 显示进度</text>
+<path d="M 150 699 L 440 699" class="arrow"/>
+<text x="295.0" y="686" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">7  刷新后补读事件</text>
+<rect x="768" y="531" width="300" height="88" rx="10" fill="#f5f4f0" class="node"/>
+<text x="788" y="560" font-size="16" text-anchor="start" font-weight="600">第 4—6 步在执行中反复发生</text>
+<text x="788" y="588" font-size="16" text-anchor="start" font-weight="400">高频文本增量可批量提交</text>
+<rect x="40" y="790" width="1040" height="82" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="819" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">后台任务持续接收员工事件；浏览器连接负责让用户看到进度。</text>
+<text x="62" y="845" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">关闭页面后，后台仍可继续；如果后端进程重启，遗留运行会按中断处理。</text>
+</svg>

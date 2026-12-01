@@ -1,0 +1,28 @@
+{
+  "name": "openclaw-channel-dingtalk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OpenClaw channel plugin for DingTalk messaging",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "scripts": {
+    "build": "esbuild index.ts --bundle --platform=node --target=node22 --format=cjs --outfile=dist/index.cjs --external:openclaw --external:openclaw/plugin-sdk --external:ws"
+  },
+  "devDependencies": {
+    "esbuild": "^0.27.3",
+    "openclaw": "workspace:*"
+  },
+  "openclaw": {
+    "extensions": [
+      "./index.ts"
+    ],
+    "channel": {
+      "id": "dingtalk",
+      "label": "DingTalk",
+      "selectionLabel": "DingTalk (钉钉)",
+      "docsPath": "/channels/dingtalk",
+      "blurb": "DingTalk enterprise messaging via Stream protocol.",
+      "aliases": ["ding"]
+    }
+  }
+}

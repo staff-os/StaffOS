@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="pd-bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B5FD0"/>
+      <stop offset="1" stop-color="#6840A8"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#pd-bg)"/>
+  <!-- layout grid -->
+  <rect x="34" y="34" width="26" height="26" rx="4" fill="#fff" fill-opacity="0.95"/>
+  <rect x="68" y="34" width="26" height="26" rx="4" fill="#fff" fill-opacity="0.6"/>
+  <rect x="34" y="68" width="26" height="26" rx="4" fill="#fff" fill-opacity="0.6"/>
+  <rect x="68" y="68" width="26" height="26" rx="4" fill="#fff" fill-opacity="0.95"/>
+  <!-- pen overlay -->
+  <path d="M86 30l10 10-32 32-10-2 2-10z" fill="#fff" fill-opacity="0.8" stroke="#8B5FD0" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>

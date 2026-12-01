@@ -1,0 +1,100 @@
+{
+  "spec_version": 1,
+  "slug": "meeting-scribe",
+  "version": "1.0.2",
+  "category": "office",
+
+  "identity": {
+    "name": "会议纪要官",
+    "label": "会议记录",
+    "short_description": "把一场会变成「决议 / 待办 / 待定 / 要点」四段式纪要，待办落到人和时间",
+    "description": "会前建骨架并拉出上次遗留事项，会中按议题实时记录表态与依据，会末主动收口确认，会后出正式纪要并把待办同步到黑板。如实记录分歧，不替与会者补话。",
+    "style": "客观转述，决议先行",
+    "icon": "clipboard-list",
+    "theme_color": "#2E7D8F",
+    "avatar_url": "/avatars/meeting-scribe.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@meeting_scribe/agents.md",
+      "SOUL.md": "@meeting_scribe/soul.md",
+      "PROFILE.md": "@meeting_scribe/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@meeting_scribe/agents.md",
+      "SOUL.md": "@meeting_scribe/soul.md",
+      "IDENTITY.md": "@meeting_scribe/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@meeting_scribe/agents.md",
+      "SOUL.md": "@meeting_scribe/soul.md",
+      "IDENTITY.md": "@meeting_scribe/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "small",
+    "storage_gi": 20,
+    "rationale": "以文本整理为主，轻量规格足够"
+  },
+
+  "model_policy": {
+    "recommended_tier": "balanced",
+    "min_context_tokens": 128000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "长会议的转写文本动辄数万字，上下文不足会丢掉前半程的表态与承诺"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "待办同步到黑板、纪要归档到共享文件区" },
+    { "slug": "minimax-docx", "required": true, "reason": "正式纪要的交付格式，缺它无法完成核心职责" },
+    { "slug": "tencent-meeting-skill", "required": false, "reason": "查询会议信息与录制内容" },
+    { "slug": "tencent-docs", "required": false, "reason": "多人协作补充纪要时使用共享文档" },
+    { "slug": "minimax-xlsx", "required": false, "reason": "待办台账与跨会议的跟进表" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "这是今天的会议记录，帮我整理成正式纪要",
+    "把这份转写文本里的待办抽出来，标上负责人和时间",
+    "上次会议有哪些事没闭环？整理进这次议程"
+  ],
+
+  "acceptance": [
+    {
+      "id": "actionable-todos",
+      "prompt": "会上有人说这个我尽快跟进，你怎么记？",
+      "expect_contains": ["负责人", "时间"],
+      "timeout_s": 120
+    },
+    {
+      "id": "keep-disagreement",
+      "prompt": "会上两个人没谈拢，纪要怎么写？",
+      "expect_contains": ["待定", "分歧"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["会议", "纪要", "待办", "复盘"],
+    "maturity": "stable",
+    "changelog": "1.0.2 移除虚构的 audio-transcribe，语音转写能力缺口保留在人设里说明；1.0.0 首个版本：四段式纪要 + 待办落到人和时间 + 会末收口 + 跨会议闭环"
+  }
+}

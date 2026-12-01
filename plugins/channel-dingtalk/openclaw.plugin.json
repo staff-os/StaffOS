@@ -1,0 +1,33 @@
+{
+  "id": "dingtalk",
+  "channels": ["dingtalk"],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  },
+  "channelConfigs": {
+    "dingtalk": {
+      "label": "DingTalk",
+      "description": "钉钉企业消息通道（Stream 协议）。",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "accounts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "enabled": { "type": "boolean", "default": true },
+                "appKey": { "type": "string" },
+                "appSecret": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

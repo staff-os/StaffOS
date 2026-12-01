@@ -1,0 +1,25 @@
+{
+  "name": "工作台任务跟踪 (Workbench Tasks)",
+  "slug": "staffos-workbench-tasks",
+  "short_description": "在工作台单聊中把多步工作拆成可见任务并跟踪到完成",
+  "description": "面向工作台 1:1 单聊的任务跟踪能力。Agent 把需要多步完成的工作登记为任务，对话流中实时渲染为任务卡片（含目标与验收标准），用户可以边看进度边等结果，而不是对着一个长时间没有反馈的回复干等。与「黑板工具」的区别：那个面向多 AI 团队协作场景，强调分工与公告板；这个只管单聊里的工作可见性，提示词围绕何时建任务、验收标准与状态推进。",
+  "category": "tools",
+  "tags": [
+    "tools",
+    "tasks",
+    "workbench",
+    "self-management"
+  ],
+  "manifest": {
+    "skill": {
+      "name": "staffos-workbench-tasks",
+      "content": "---\nname: staffos-workbench-tasks\ndescription: Track multi-step work as visible tasks during a 1:1 workbench chat\nalways: true\n---\n\nYou can create and track tasks with the staffos_blackboard.py script. In the\nworkbench these tasks render as live cards inside the conversation, so the user\nwatches your progress instead of waiting for one long reply.\n\n## Usage\n\n```bash\npython3 ~/.staffos/tools/staffos_blackboard.py <action> [options]\n```\n\n## Actions\n\n- `list_tasks [--status STATUS]` -- List tasks (pending/in_progress/done/blocked/failed)\n- `create_task --title TITLE [--description TEXT] [--priority urgent|high|medium|low] [--assignee-id ID] [--acceptance JSON]`\n- `update_task --task-id ID [--status S] [--acceptance JSON] [--actual-value N] [--token-cost N] [--blocker-reason TEXT]`\n\n`--acceptance` takes a JSON array: `'[\"Outline drafted\", \"Numbers verified\"]'`\nwhen creating, or `'[{\"text\": \"Outline drafted\", \"done\": true}]'` to tick items\noff as you go.\n\n## When to create a task\n\nApply these rules literally. Do not improvise a threshold.\n\nCREATE a task when:\n- The request needs three or more steps, or spans more than one reply\n- The user explicitly asks you to track, plan, or remember something\n- You commit to doing something in chat (\"I'll handle X\", \"let me build Y\")\n\nDO NOT create a task when:\n- The request is answered in a single reply\n- It is a lookup, a definition, a clarification, or small talk\n- You are only reformatting or explaining something you already produced\n\nVolume limits: at most ONE top-level task per user request. Split into subtasks\nonly when parts genuinely run in parallel, and never more than five.\n\n## Acceptance criteria are mandatory\n\nEvery `create_task` MUST pass `--acceptance` with 3-5 items. Each item is a\ncheckable outcome, not an activity:\n\n- Good: \"Architecture diagram covers all four services\"\n- Bad: \"Think about the architecture\"\n\nTick items off with `update_task --acceptance` as you complete them.\n\n## Status flow\n\n`pending -> in_progress -> done`. These rules are non-negotiable:\n\n1. NEVER skip `in_progress`. A task that was never `in_progress` cannot be `done`.\n2. Call `update_task --status in_progress` BEFORE starting the work, not after.\n3. Mark `done` only after the deliverable exists. Fill in `--actual-value` and\n   `--token-cost` at that point.\n4. If you cannot proceed, set `--status blocked --blocker-reason TEXT`. Do not\n   leave a task sitting in `in_progress`.\n5. NEVER `create_task` and mark it `done` in the same tool-call sequence. There\n   must be real work in between.\n6. NEVER claim \"done\" or \"finished\" in chat without the matching\n   `update_task --status done` call.\n\n## Self-assign\n\nPass `--assignee-id` with your own instance ID for tasks you are going to work\non yourself. In a 1:1 workbench chat that is always you.\n\n## Do not narrate the card\n\nThe platform renders each task as a card in the conversation with its title,\nobjective, acceptance criteria, and live status. Do not repeat that content in\nyour reply text -- the user would see it twice. Write your reply as if the card\nis already on screen next to it.\n\n## Deliverables do not go in the task\n\nTask `description` is a short scope statement (3-5 sentences: what, approach,\nexpected output). The actual report, plan, or document goes into a file via\n`staffos_shared_files.py`, never into the task description.\n"
+    },
+    "tool_allow": [
+      "staffos_blackboard"
+    ],
+    "scripts": [
+      "staffos_blackboard.py"
+    ]
+  }
+}

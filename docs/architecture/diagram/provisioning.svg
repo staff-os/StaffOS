@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 810" role="img" aria-labelledby="title desc">
+<title id="title">创建员工：先登记，再选择运行方式</title><desc id="desc">按 execute_deploy_pipeline 的分支顺序读：先看宿主，再看算力。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="810" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">创建员工：先登记，再选择运行方式</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">按 execute_deploy_pipeline 的分支顺序读：先看宿主，再看算力。</text>
+<rect x="340" y="120" width="440" height="90" rx="10" fill="#eef3f8" class="node"/>
+<text x="560.0" y="151" font-size="21" text-anchor="middle" font-weight="600">登记实例和部署记录</text>
+<text x="560.0" y="178" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">返回 instance_id / deploy_id</text>
+<text x="560.0" y="203" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">后台继续准备运行资源</text>
+<path d="M 560 212 L 560 260" class="arrow"/>
+<path d="M560 260.0 L750.0 300 L560 340.0 L370.0 300 Z" fill="#faf3e6" class="node"/>
+<text x="560" y="307" font-size="19" text-anchor="middle" font-weight="600">已有目标宿主？</text>
+<path d="M 370 300 L 180 300 L 180 410" class="arrow"/>
+<text x="280" y="287" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">是</text>
+<path d="M 560 340 L 560 410" class="arrow"/>
+<text x="582" y="377" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">否</text>
+<rect x="40" y="410" width="280" height="145" rx="10" fill="#eff5ee" class="node"/>
+<text x="180.0" y="441" font-size="21" text-anchor="middle" font-weight="600">客居：在宿主内加员工</text>
+<text x="180.0" y="468" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">写入该员工的隧道身份</text>
+<text x="180.0" y="493" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">安装技能，应用模板</text>
+<text x="180.0" y="518" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">最后启用员工</text>
+<path d="M560 410.0 L720.0 450 L560 490.0 L400.0 450 Z" fill="#faf3e6" class="node"/>
+<text x="560" y="457" font-size="19" text-anchor="middle" font-weight="600">算力是 K8s？</text>
+<path d="M 560 490 L 560 555" class="arrow"/>
+<text x="582" y="526" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">是</text>
+<path d="M 720 450 L 940 450 L 940 555" class="arrow"/>
+<text x="817" y="437" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">否</text>
+<rect x="420" y="560" width="280" height="120" rx="10" fill="#faf3e6" class="node"/>
+<text x="560.0" y="591" font-size="21" text-anchor="middle" font-weight="600">K8s 独占资源</text>
+<text x="560.0" y="618" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">运行内置分步部署管道</text>
+<text x="560.0" y="643" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">创建工作负载、服务和策略</text>
+<rect x="800" y="560" width="280" height="120" rx="10" fill="#faf3e6" class="node"/>
+<text x="940.0" y="591" font-size="21" text-anchor="middle" font-weight="600">其他算力</text>
+<text x="940.0" y="618" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">Docker：管理实例容器</text>
+<text x="940.0" y="643" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">Process：管理本地子进程</text>
+<rect x="40" y="720" width="1040" height="56" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="749" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">拿到部署编号表示已受理；还要分别确认部署结果、员工连接和实际任务执行。</text>
+</svg>

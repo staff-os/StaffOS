@@ -1,0 +1,68 @@
+name: 类型检查报告
+
+on:
+  pull_request:
+    paths:
+      - "services/backend/**"
+      - "scripts/type_diff.py"
+      - ".github/workflows/type-check.yml"
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: type-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mypy-diff:
+    name: mypy 新增诊断（仅提示）
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Install backend dependencies
+        working-directory: services/backend
+        run: uv sync --locked --group dev
+
+      - name: mypy（目标分支与本 PR 用同一份配置和依赖）
+        run: |
+          config="${GITHUB_WORKSPACE}/services/backend/pyproject.toml"
+          # PR 检出的是合并提交，HEAD^1 即目标分支
+          git worktree add --detach /tmp/base HEAD^1
+          (cd /tmp/base/services/backend && \
+            uv run --project "${GITHUB_WORKSPACE}/services/backend" \
+              mypy --config-file "${config}" -O json app > /tmp/base.jsonl) || true
+          (cd services/backend && uv run mypy --config-file "${config}" -O json app > /tmp/head.jsonl) || true
+          python scripts/type_diff.py --base /tmp/base.jsonl --head /tmp/head.jsonl --output /tmp/type-report.md
+          cat /tmp/type-report.md >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: 在 PR 上更新报告评论
+        # 来自 fork 的 PR 拿不到写权限，报告仍可在 job summary 查看
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- type-diff-report -->'
+          comment_id=$(gh api "repos/${REPO}/issues/${PR_NUMBER}/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"${marker}\")) | .id" | tail -n 1)
+          if [ -n "${comment_id}" ]; then
+            gh api -X PATCH "repos/${REPO}/issues/comments/${comment_id}" -F body=@/tmp/type-report.md > /dev/null
+          else
+            gh api -X POST "repos/${REPO}/issues/${PR_NUMBER}/comments" -F body=@/tmp/type-report.md > /dev/null
+          fi

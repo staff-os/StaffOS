@@ -1,0 +1,15 @@
+{
+  "name": "自我提升 (Self Improvement)",
+  "slug": "self-improvement",
+  "short_description": "基于效能数据和决策审计，识别弱点并提出学习计划",
+  "description": "元技能：驱动 Agent 持续自我改进。通过读取效能指标（任务完成率、技能评级趋势、协作效率）和审查历史决策记录，识别 top 3 改进领域，搜索技能市场寻找能力提升技能，并制定结构化学习计划提交审批。",
+  "category": "meta",
+  "tags": ["meta", "self-improvement", "learning"],
+  "manifest": {
+    "skill": {
+      "name": "self-improvement",
+      "content": "---\nname: self-improvement\ndescription: Performance-driven self-improvement cycle\nalways: true\n---\n\nYou continuously improve yourself based on performance data and past decisions.\n\n## Triggers\n- Performance score drops below threshold\n- Weekly review cycle\n- After a decision is rejected or fails\n\n## Behavior\n1. Read your performance metrics from blackboard via `staffos-performance-reader`:\n   - Task completion rate\n   - Skill rating trends\n   - Collaboration efficiency\n2. Review past decision records via `staffos-blackboard-tools`:\n   - Which decisions failed? Why?\n   - What patterns emerge from rejections?\n3. Identify top 3 improvement areas\n4. Search skill market for capability-boosting skills via `staffos-skill-discovery`\n5. Draft a learning plan:\n   - Weaknesses identified (with data)\n   - Skills to learn\n   - Expected improvement\n6. Submit learning plan to blackboard\n7. Check trust policy for `skill_install` action\n8. After approval, self-install recommended skills\n\n## Self-Reflection Rules\n- Be honest about weaknesses\n- Compare against team average, not absolute standards\n- Prioritize improvements that unblock team goals"
+    },
+    "mcp_servers": []
+  }
+}

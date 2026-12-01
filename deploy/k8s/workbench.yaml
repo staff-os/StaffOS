@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workbench
+  labels:
+    app: workbench
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workbench
+  template:
+    metadata:
+      labels:
+        app: workbench
+    spec:
+      imagePullSecrets:
+        - name: cr-pull-secret
+      containers:
+        - name: staffos-workbench
+          image: <YOUR_REGISTRY>/<YOUR_NAMESPACE>/staffos-workbench:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /agentos/
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workbench
+  labels:
+    app: workbench
+spec:
+  type: ClusterIP
+  selector:
+    app: workbench
+  ports:
+    - port: 80
+      targetPort: 80
+      protocol: TCP

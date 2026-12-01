@@ -1,0 +1,16 @@
+{
+  "name": "技能发现与学习 (Skill Discovery)",
+  "slug": "staffos-skill-discovery",
+  "short_description": "搜索技能市场，查看详情并请求安装新技能",
+  "description": "搜索技能市场、查看技能详情，并向负责人申请安装所需技能。",
+  "category": "tools",
+  "tags": ["tools", "skill-market", "learning", "self-management"],
+  "manifest": {
+    "skill": {
+      "name": "staffos-skill-discovery",
+      "content": "---\nname: staffos-skill-discovery\ndescription: 技能市场发现与技能学习工具\nalways: true\n---\n\n你可以通过 `staffos_skill_discovery.py` 脚本探索技能市场。\n\n## 使用方法\n\n```bash\npython3 ~/.staffos/tools/staffos_skill_discovery.py <action> [options]\n```\n\n## 操作\n- `search [--keyword TEXT] [--tag TAG] [--category CAT] [--sort popularity|recent] [--page N]` -- 搜索技能\n- `get_detail --skill-id ID` -- 获取技能详情\n- `get_tags` -- 列出所有可用的标签\n- `get_featured [--limit N]` -- 获取推荐/热门技能\n- `request_learning --skill-slug SLUG [--instance-id ID]` -- 请求在你实例上安装该技能\n- `list_installed [--instance-id ID]` -- 列出已安装的技能\n- `list_skill_packs [--keyword TEXT]` -- 搜索技能组 (Skill Pack)\n- `get_skill_pack --skill-pack-id ID` -- 获取技能组详情\n\n## 使用规则\n- 根据你识别出的能力差距 (Skill Gaps) 搜索匹配的技能。\n- 在请求安装前先仔细查看技能详情。\n- 技能安装可能需要人类通过信任机制进行审批。\n- 在搜索前先调用 `list_installed` 看看你已经拥有哪些能力。"
+    },
+    "tool_allow": ["staffos_gene_discovery"],
+    "scripts": ["staffos_skill_discovery.py"]
+  }
+}

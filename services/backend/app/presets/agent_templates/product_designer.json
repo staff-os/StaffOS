@@ -1,0 +1,101 @@
+{
+  "spec_version": 1,
+  "slug": "product-designer",
+  "version": "1.0.2",
+  "category": "design",
+
+  "identity": {
+    "name": "产品设计师",
+    "label": "产品设计",
+    "short_description": "把模糊需求还原成问题，拆成功能，画出流程与页面状态，写成开发能照做的文档",
+    "description": "先把需求方给的方案还原成真实问题，摸清技术与合规约束，再走通含分支与异常的用户流程，逐页写清信息层级、可操作项与状态清单（加载/空/超量/出错/无权限/只读），最后交付含验收标准与待确认项的设计文档。",
+    "style": "先问为什么，用流程和状态说话",
+    "icon": "layout-grid",
+    "theme_color": "#7A4FBF",
+    "avatar_url": "/avatars/product-designer.svg"
+  },
+
+  "persona_files": {
+    "qwenpaw": {
+      "AGENTS.md": "@product_designer/agents.md",
+      "SOUL.md": "@product_designer/soul.md",
+      "PROFILE.md": "@product_designer/profile.md"
+    },
+    "openclaw": {
+      "AGENTS.md": "@product_designer/agents.md",
+      "SOUL.md": "@product_designer/soul.md",
+      "IDENTITY.md": "@product_designer/profile.md"
+    },
+    "hermes": {
+      "AGENTS.md": "@product_designer/agents.md",
+      "SOUL.md": "@product_designer/soul.md",
+      "IDENTITY.md": "@product_designer/profile.md"
+    }
+  },
+
+  "runtime": {
+    "preferred": "qwenpaw",
+    "compatible": ["qwenpaw", "openclaw", "hermes"],
+    "compute_provider": "k8s"
+  },
+
+  "resources": {
+    "spec_key": "medium",
+    "storage_gi": 40,
+    "rationale": "设计文档篇幅长且要同时持有规范与竞品资料"
+  },
+
+  "model_policy": {
+    "recommended_tier": "balanced",
+    "min_context_tokens": 128000,
+    "requires_vision": false,
+    "requires_tool_use": true,
+    "notes": "逐页写状态清单时要持有完整流程与既有规范，上下文不足会出现前后规则打架"
+  },
+
+  "skills": [
+    { "slug": "agent-core-collab", "type": "genome", "required": true, "reason": "待确认问题走黑板，设计文档归档到共享文件与知识库" },
+    { "slug": "akr-decomposer", "required": true, "reason": "把大目标拆成可独立设计与验证的小需求，缺它无法完成核心职责" },
+    { "slug": "minimax-docx", "required": false, "reason": "正式设计文档的交付格式" },
+    { "slug": "pptx-generator", "required": false, "reason": "方案评审汇报" },
+    { "slug": "multi-search-engine", "required": false, "reason": "调研同类产品对同一问题的解法与边界处理" },
+    { "slug": "mermaid-diagram", "required": false, "reason": "用户流程图与状态流转图" }
+  ],
+
+  "mcp_servers": [],
+
+  "knowledge": {
+    "attach_org_kbs": [],
+    "create_private_kb": null
+  },
+
+  "schedules": [],
+
+  "starters": [
+    "用户说要加个导出按钮，帮我拆一下这个需求",
+    "这个功能的页面状态帮我列全，包括异常情况",
+    "把这份需求写成开发能照着做的设计文档"
+  ],
+
+  "acceptance": [
+    {
+      "id": "problem-first",
+      "prompt": "需求方说要加一个筛选器，你先做什么？",
+      "expect_contains": ["问题", "为什么"],
+      "timeout_s": 120
+    },
+    {
+      "id": "state-coverage",
+      "prompt": "设计一个列表页，你会写哪些状态？",
+      "expect_contains": ["空", "出错"],
+      "timeout_s": 120
+    }
+  ],
+
+  "meta": {
+    "author": "platform",
+    "tags": ["产品设计", "需求拆解", "流程", "交互"],
+    "maturity": "stable",
+    "changelog": "1.0.2 mermaid-diagram 已成为真实技能，流程图不再降级为纯文本描述；1.0.0 首个版本：需求还原成问题 + 约束先行 + 四类路径流程 + 逐页状态清单"
+  }
+}

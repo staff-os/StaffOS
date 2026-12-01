@@ -1,0 +1,184 @@
+# 落盘数据统一归拢在 ./volumes/ 下（postgres / instances / codex），整体备份就是
+# 打包这一个目录。只有一处例外要留神：${STAFFOS_DATA_DIR} 同时会以
+# DOCKER_HOST_DATA_DIR 的名义传给后端，用作它自建容器的 bind source ——
+# 那条路径由宿主机的 docker daemon 解释，必须是绝对路径。compose 会把相对的
+# bind source 解析成绝对，environment 里的字符串不会，所以后端在拿到相对值时
+# 会从自己的挂载表反查真实路径（docker_constants._resolve_host_data_dir）。
+services:
+  postgres:
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg16}
+    volumes:
+      - ./volumes/postgres:/var/lib/postgresql/data
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-staffos}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-staffos}
+      POSTGRES_DB: ${POSTGRES_DB:-staffos}
+      TZ: ${TZ:-Asia/Shanghai}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-staffos}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    ports:
+    - "5432:5432"
+    restart: unless-stopped
+
+  staffos-backend:
+    image: ${STAFFOS_IMAGE_PREFIX:-staffos}/staffos-backend:${STAFFOS_VERSION}
+    build:
+      context: .
+      dockerfile: services/backend/Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
+        APT_MIRROR: ${APT_MIRROR:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+      - type: bind
+        source: ${STAFFOS_DATA_DIR:-./volumes/instances}
+        target: /staffos-data
+        # 长语法的 bind 不像短语法那样自动建目录，缺了就是
+        # "bind source path does not exist" 直接起不来。这个目录首次部署时
+        # 必然不存在（volumes/ 只提交了 .gitkeep），所以显式让 daemon 建。
+        bind:
+          create_host_path: true
+      - type: bind
+        source: .
+        target: /host-config
+        read_only: true
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://staffos:staffos@postgres:5432/staffos}
+      DATABASE_NAME_SUFFIX: ""
+      LLM_PROXY_URL: ${LLM_PROXY_URL:-http://localhost:${LLM_PROXY_PORT:-4511}}
+      LLM_PROXY_INTERNAL_URL: http://llm-proxy:8080
+      # 平台自身推理（会话标题/智能体分诊/全局调度）的凭证，与 llm-proxy 同值。
+      # 必填：留空则平台推理全线失效，且没有任何兜底（早期回退到默认 AI 员工
+      # wp_api_key 的路径已随默认 AI 员工一起移除）。
+      LLM_PROXY_PLATFORM_KEY: ${LLM_PROXY_PLATFORM_KEY:-}
+      DOCKER_DATA_DIR: /staffos-data
+      # 后端自建容器的 bind source 由宿主机 docker daemon 解释，**必须是绝对路径**。
+      # 这里给的是相对值时（默认的 ./volumes/instances），后端会从自身容器的挂载表
+      # 反查 /staffos-data 的真实宿主机路径，不需要在 .env 里重复一遍绝对路径。
+      DOCKER_HOST_DATA_DIR: ${STAFFOS_DATA_DIR:-./volumes/instances}
+      # 共享宿主的引擎网关地址。管 agent（建 / 删 / 启停 / 重载）走它直连，
+      # 不再 `docker exec` 进容器打环回口 —— 同一个 compose 网络里服务名就是 DNS，
+      # 比容器名稳，宿主改名、重建、换项目名都不受影响。
+      # 留空则回落到 docker exec，行为与之前完全一致。
+      SHARED_HOST_URL: ${SHARED_HOST_URL:-http://shared-host:8088}
+      # 宿主发布到宿主机上的端口，必须与下面 shared-host 的 ports 同值。
+      # 只用于两件事：拼管理页上给人看的访问地址，以及让新建独占实例的端口分配避开它。
+      # 端口本来就是部署时决定的，读这里的声明比 docker inspect 反问一遍更直接。
+      SHARED_HOST_PORT: ${SHARED_HOST_PORT:-4519}
+      # AI 员工回连后端地址（仅管理 Docker 实例时可保持默认 localhost）
+      # 若管理远端 K8s 集群上的 AI 员工，必须改为 K8s Pod 可以访问的外部地址
+      AGENT_API_BASE_URL: ${AGENT_API_BASE_URL:-http://localhost:4510/api/v1}
+      PORTAL_BASE_URL: ${PORTAL_BASE_URL:-http://localhost}
+      # Docker 实例访问地址（留空则使用 localhost）
+      # 设置为服务器 IP 或域名，使 AI 员工概览页显示正确的访问地址
+      DOCKER_INSTANCE_HOST: ${DOCKER_INSTANCE_HOST:-}
+      DEBUG: ${DEBUG:-true}
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-change-me-32-bytes-base64-key__=}
+      INIT_ADMIN_ACCOUNT: ${INIT_ADMIN_ACCOUNT:-admin}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${BACKEND_PORT:-4510}:8000"
+    restart: unless-stopped
+
+  # 共享宿主：平台内置与用户自建的智能体全部客居在这一个容器里，不再一个智能体
+  # 一个容器（docs/public-setup.md）。它是必要服务，所以归 compose
+  # 管；instances 表里对应的那一行归后端管——后端启动时**认领**它，不再自己去
+  # docker compose up。两边各管一半，就不会出现「容器在但记录没了」的孤儿状态。
+  #
+  # **它就是一个普通服务，后端不碰它的容器。** 后端对它只剩两件事：按上面注入的
+  # SHARED_HOST_URL 直连服务地址（管 agent、探活），以及读写 bind mount 出来的数据
+  # 目录。两件都不按容器名找它，所以这里不需要 container_name——容器叫什么由 compose
+  # 决定，换项目名、重建都不影响。
+  # 状态检查、重启、销毁、重建这些容器级操作，后端会直接拒绝并提示改用 docker compose：
+  # 它的生命周期归这里（restart: unless-stopped），不归后端。
+  #
+  # 跨边界的约定只剩下面那个**数据目录名** builtin-host-1。它是目录不是容器，但必须与
+  # 后端的宿主 slug（builtin_agents.HOST_SLUG_PREFIX + 序号，写死的模块常量）一致——
+  # 后端按这个 slug 找数据目录。改名要两边一起改。
+  #
+  # 多宿主（BUILTIN_AGENTS_HOST_COUNT>1）时照这段复制出第二个服务，端口和数据目录都要
+  # 跟着换，并把 SHARED_HOST_URL 改成 JSON 写法逐个指定地址（单个地址在多宿主下会被
+  # 忽略，后端无法判断它指哪一台）。
+  shared-host:
+    image: ${SHARED_HOST_IMAGE:-staffos/staffos-qwenpaw:v2.1.0}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - type: bind
+        source: ${STAFFOS_DATA_DIR:-./volumes/instances}/builtin-host-1/data
+        target: /root/.qwenpaw
+        bind:
+          create_host_path: true
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+      # 客居 agent 回连后端的地址。instance_id / token 是 per-agent 的（后端 attach
+      # 时写进各自的 agent.json），但**回连地址是容器级的**：桥接插件拿不到它就推不出
+      # 隧道 WebSocket 地址，容器里每个 agent 都会以
+      # "Tunnel bridge: missing config (url=MISSING)" 静默退出。症状极隐蔽——宿主在跑、
+      # 智能体列表一切正常，但没有一个连得上隧道，全部无法对话。
+      # 后端自建的容器由部署管线注入这一项，compose 托管的必须在这里显式声明。
+      STAFFOS_API_URL: http://host.docker.internal:${BACKEND_PORT:-4510}/api/v1
+    # QwenPaw 自带 bubblewrap 沙箱，依赖 user namespace。Docker 默认 seccomp
+    # 拦掉 clone(CLONE_NEWUSER)，沙箱建不起来就退化成逐条人工审批。放开后
+    # agent 执行的命令改由 bubblewrap 隔离，比无沙箱直跑更严。
+    security_opt:
+      - seccomp=unconfined
+    # 规格按**并发对话数**定，不按智能体个数定：per-agent 的常驻内存实测在噪声内
+    # （同一个 Python 进程），真吃资源的是执行中的工具子进程。
+    mem_limit: ${SHARED_HOST_MEM_LIMIT:-8g}
+    cpus: ${SHARED_HOST_CPUS:-4}
+    ports:
+      - "${SHARED_HOST_PORT:-4519}:8088"
+    restart: unless-stopped
+
+  llm-proxy:
+    image: ${STAFFOS_IMAGE_PREFIX:-staffos}/staffos-llm-proxy:${STAFFOS_VERSION}
+    build:
+      context: services/llm-proxy
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+        APT_MIRROR: ${APT_MIRROR:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ${CODEX_HOME_DIR:-./volumes/codex}:/root/.codex
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://staffos:staffos@postgres:5432/staffos}
+      CODEX_HOME: /root/.codex
+      # 平台主体认证 key，与后端 LLM_PROXY_PLATFORM_KEY 同值；留空则该认证路径关闭
+      PLATFORM_API_KEY: ${LLM_PROXY_PLATFORM_KEY:-}
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${LLM_PROXY_PORT:-4511}:8080"
+    restart: unless-stopped
+
+  # 唯一前端（React）。包含认证、管理端、工作台全功能，直接服务根路径 /。
+  workbench:
+    image: ${STAFFOS_IMAGE_PREFIX:-staffos}/staffos-workbench:${STAFFOS_VERSION}
+    build:
+      context: services/workbench
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+        ALPINE_MIRROR: ${ALPINE_MIRROR:-}
+    depends_on:
+      - staffos-backend
+    environment:
+      TZ: ${TZ:-Asia/Shanghai}
+    ports:
+      - "${PORTAL_PORT:-80}:80"
+    restart: unless-stopped

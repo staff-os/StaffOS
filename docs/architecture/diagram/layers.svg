@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 760" role="img" aria-labelledby="title desc">
+<title id="title">StaffOS 分层：先看职责，再找代码</title><desc id="desc">这是职责分层图；API、业务服务和平台侧运行接入在同一个后端应用中。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="760" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">StaffOS 分层：先看职责，再找代码</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">这是职责分层图；API、业务服务和平台侧运行接入在同一个后端应用中。</text>
+<rect x="40" y="120" width="1040" height="66" rx="10" fill="#eef3f8" class="node"/>
+<text x="65" y="162" font-size="23" text-anchor="start" font-weight="600">01</text>
+<text x="135" y="148" font-size="21" text-anchor="start" font-weight="600">用户界面</text>
+<text x="135" y="172" font-size="17" text-anchor="start" font-weight="400">工作台、聊天、管理页面</text>
+<text x="760" y="159" font-size="16" text-anchor="start" font-weight="400" style="fill:#68665f">React / workbench</text>
+<rect x="40" y="205" width="1040" height="66" rx="10" fill="#eff5ee" class="node"/>
+<text x="65" y="247" font-size="23" text-anchor="start" font-weight="600">02</text>
+<text x="135" y="233" font-size="21" text-anchor="start" font-weight="600">API 与权限</text>
+<text x="135" y="257" font-size="17" text-anchor="start" font-weight="400">接请求，确认身份与资源权限</text>
+<text x="760" y="244" font-size="16" text-anchor="start" font-weight="400" style="fill:#68665f">api / core</text>
+<rect x="40" y="290" width="1040" height="66" rx="10" fill="#eff5ee" class="node"/>
+<text x="65" y="332" font-size="23" text-anchor="start" font-weight="600">03</text>
+<text x="135" y="318" font-size="21" text-anchor="start" font-weight="600">业务服务</text>
+<text x="135" y="342" font-size="17" text-anchor="start" font-weight="400">创建员工、管理会话、分派任务与知识</text>
+<text x="760" y="329" font-size="16" text-anchor="start" font-weight="400" style="fill:#68665f">services</text>
+<rect x="40" y="375" width="1040" height="66" rx="10" fill="#eff5ee" class="node"/>
+<text x="65" y="417" font-size="23" text-anchor="start" font-weight="600">04</text>
+<text x="135" y="403" font-size="21" text-anchor="start" font-weight="600">运行接入</text>
+<text x="135" y="427" font-size="17" text-anchor="start" font-weight="400">管理算力，用隧道与员工交换消息</text>
+<text x="760" y="414" font-size="16" text-anchor="start" font-weight="400" style="fill:#68665f">compute / tunnel</text>
+<rect x="40" y="460" width="1040" height="66" rx="10" fill="#faf3e6" class="node"/>
+<text x="65" y="502" font-size="23" text-anchor="start" font-weight="600">05</text>
+<text x="135" y="488" font-size="21" text-anchor="start" font-weight="600">实际执行</text>
+<text x="135" y="512" font-size="17" text-anchor="start" font-weight="400">员工引擎执行；LLM Proxy 转发模型请求</text>
+<text x="760" y="499" font-size="16" text-anchor="start" font-weight="400" style="fill:#68665f">引擎与模型代理是独立组件</text>
+<rect x="40" y="545" width="1040" height="66" rx="10" fill="#f5f4f0" class="node"/>
+<text x="65" y="587" font-size="23" text-anchor="start" font-weight="600">06</text>
+<text x="135" y="573" font-size="21" text-anchor="start" font-weight="600">持久保存</text>
+<text x="135" y="597" font-size="17" text-anchor="start" font-weight="400">数据库保存记录；文件存储保存内容</text>
+<text x="760" y="584" font-size="16" text-anchor="start" font-weight="400" style="fill:#68665f">PostgreSQL / 实例目录 / 本地或 S3</text>
+<rect x="40" y="650" width="1040" height="82" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="679" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">阅读顺序：界面如何发起 → 后端如何判断 → 员工如何执行 → 数据如何留下。</text>
+<text x="62" y="705" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">这些层负责不同问题；一条业务请求可能只用到其中一部分。</text>
+</svg>

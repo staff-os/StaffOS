@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 750" role="img" aria-labelledby="title desc">
+<title id="title">一份报告，数据分别留在哪里？</title><desc id="desc">把“保存的内容”和“正在运行的状态”分开看，才知道重启后能恢复什么。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="750" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">一份报告，数据分别留在哪里？</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">把“保存的内容”和“正在运行的状态”分开看，才知道重启后能恢复什么。</text>
+<rect x="40" y="125" width="320" height="110" rx="10" fill="#eef3f8" class="node"/>
+<text x="200.0" y="156" font-size="21" text-anchor="middle" font-weight="600">数据库</text>
+<text x="200.0" y="183" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">员工、会话、run、事件</text>
+<text x="200.0" y="208" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">文档索引、配置和用量</text>
+<rect x="400" y="125" width="320" height="110" rx="10" fill="#eff5ee" class="node"/>
+<text x="560.0" y="156" font-size="21" text-anchor="middle" font-weight="600">文件存储与实例目录</text>
+<text x="560.0" y="183" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">上传的资料、实际产物</text>
+<text x="560.0" y="208" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">员工配置、技能和工作文件</text>
+<rect x="760" y="125" width="320" height="110" rx="10" fill="#faf3e6" class="node"/>
+<text x="920.0" y="156" font-size="21" text-anchor="middle" font-weight="600">后端进程内存</text>
+<text x="920.0" y="183" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">在线连接、等待队列</text>
+<text x="920.0" y="208" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">聊天泵、正在执行的后台任务</text>
+<path d="M 200 237 L 200 295" class="arrow"/>
+<path d="M 560 237 L 560 295" class="arrow"/>
+<path d="M 920 237 L 920 295" class="arrow"/>
+<rect x="40" y="300" width="320" height="137" rx="10" fill="#eef3f8" class="node"/>
+<text x="200.0" y="331" font-size="21" text-anchor="middle" font-weight="600">后端进程重启后</text>
+<text x="200.0" y="358" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">已提交的数据库记录仍可查</text>
+<text x="200.0" y="383" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">还受清理与保留策略影响</text>
+<text x="200.0" y="408" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">事件有记录 ≠ 执行自动续跑</text>
+<rect x="400" y="300" width="320" height="137" rx="10" fill="#eff5ee" class="node"/>
+<text x="560.0" y="331" font-size="21" text-anchor="middle" font-weight="600">后端进程重启后</text>
+<text x="560.0" y="358" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">已持久保存的文件可继续读取</text>
+<text x="560.0" y="383" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">前提：原存储和挂载仍可访问</text>
+<text x="560.0" y="408" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">只备份数据库不会包含文件</text>
+<rect x="760" y="300" width="320" height="137" rx="10" fill="#faf3e6" class="node"/>
+<text x="920.0" y="331" font-size="21" text-anchor="middle" font-weight="600">后端进程重启后</text>
+<text x="920.0" y="358" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">原连接和后台任务不保留</text>
+<text x="920.0" y="383" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">需要重连、重建或明确收尾</text>
+<text x="920.0" y="408" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">遗留 run 按中断处理</text>
+<rect x="40" y="485" width="1040" height="123" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="518" font-size="20" text-anchor="start" font-weight="600">数据库里的主要关系</text>
+<text x="62" y="554" font-size="21" text-anchor="start" font-weight="400">会话 Session  →  多轮 Run  →  每轮多条 Event</text>
+<text x="62" y="584" font-size="17" text-anchor="start" font-weight="400">每条事件在所属 run 中有 event_id；最终回复和下载文件还需查看各自的记录。</text>
+<rect x="40" y="648" width="1040" height="82" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="677" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">验证报告交付：看运行终态 → 找到产物 → 实际下载并核对内容。</text>
+<text x="62" y="703" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">页面能打开、容器正在运行、模型有用量，分别只说明链路中的一部分。</text>
+</svg>

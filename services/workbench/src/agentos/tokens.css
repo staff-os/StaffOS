@@ -1,0 +1,294 @@
+/* ============================================================
+   AgentOS-CC — Design Tokens
+   忠实移植自 claude.ai/design handoff（agentos-cc/project/index.html 的
+   <style> 块）。令牌作用域收敛到 .agentos-root，避免污染现有 workbench
+   的全局 token（src/styles/globals.css）。
+   ============================================================ */
+.agentos-root {
+  /* near-monochrome ink scale */
+  --ink-900: #111827;
+  --ink-700: #374151;
+  --ink-600: #4b5563;
+  --ink-500: #6b7280;
+  --ink-400: #9ca3af;
+  --ink-300: #cbd1d9;
+  --line: #ececec;
+  --line-2: #e3e4e7;
+  --panel: #ffffff;
+  --canvas: #fafafa;
+  /* --rail / --accent 由 AgentOSApp 依据 tweak 默认值注入；下方为兜底值 */
+  --rail: #fbfbfa;
+  --hover: #f4f4f3;
+  --active: #ededec;
+  --accent: #1d2433;
+  --accent-ink: #ffffff;
+  /* muted functional (status only) */
+  --ok: #3f8f5b;
+  --ok-bg: #eaf3ed;
+  --run: #b07c2a;
+  --run-bg: #f6efe1;
+  --info: #41607f;
+  --info-bg: #eaeff4;
+  --danger: #a8473f;
+  --danger-bg: #f6ebea;
+  --radius: 12px;
+  --radius-sm: 9px;
+  --shadow-sm: 0 1px 2px rgba(17, 24, 39, 0.05);
+  --shadow-md: 0 6px 24px -8px rgba(17, 24, 39, 0.18), 0 2px 6px -2px rgba(17, 24, 39, 0.08);
+  --shadow-lg: 0 24px 60px -16px rgba(17, 24, 39, 0.3), 0 8px 20px -8px rgba(17, 24, 39, 0.14);
+  --font-sans: 'IBM Plex Sans', 'IBM Plex Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei',
+    sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --rail-w: 268px;
+  --side-w: 340px;
+
+  height: 100vh;
+  font-family: var(--font-sans);
+  color: var(--ink-900);
+  background: var(--canvas);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+.agentos-root * {
+  box-sizing: border-box;
+}
+.agentos-root button {
+  font-family: inherit;
+  cursor: pointer;
+}
+.agentos-root input,
+.agentos-root textarea {
+  font-family: inherit;
+}
+.agentos-root ::selection {
+  background: #111827;
+  color: #fff;
+}
+.agentos-root .mono {
+  font-family: var(--font-mono);
+  font-feature-settings: 'tnum' 1;
+}
+
+/* scrollbars */
+.agentos-root ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+.agentos-root ::-webkit-scrollbar-thumb {
+  background: #e0e0df;
+  border-radius: 8px;
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+.agentos-root ::-webkit-scrollbar-thumb:hover {
+  background: #cfcfce;
+  background-clip: padding-box;
+  border: 3px solid transparent;
+}
+
+@keyframes ncb-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ncb-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ncb-slide-r {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ncb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.agentos-root .ncb-fade {
+  animation: ncb-fade 0.22s ease both;
+}
+.agentos-root .ncb-pop {
+  animation: ncb-pop 0.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* 流式 Markdown（agent 回答），承袭 ink 色阶。 */
+.agentos-root .ncb-md {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ink-900);
+  word-break: break-word;
+}
+.agentos-root .ncb-md > :first-child {
+  margin-top: 0;
+}
+.agentos-root .ncb-md > :last-child {
+  margin-bottom: 0;
+}
+.agentos-root .ncb-md p {
+  margin: 0 0 12px;
+}
+.agentos-root .ncb-md h1,
+.agentos-root .ncb-md h2,
+.agentos-root .ncb-md h3,
+.agentos-root .ncb-md h4 {
+  margin: 1em 0 0.5em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.agentos-root .ncb-md h1 {
+  font-size: 1.35em;
+}
+.agentos-root .ncb-md h2 {
+  font-size: 1.2em;
+}
+.agentos-root .ncb-md h3 {
+  font-size: 1.08em;
+}
+.agentos-root .ncb-md ul,
+.agentos-root .ncb-md ol {
+  margin: 0.4em 0 0.9em;
+  padding-left: 1.4em;
+}
+.agentos-root .ncb-md li {
+  margin: 0.25em 0;
+  color: var(--ink-700);
+}
+.agentos-root .ncb-md a {
+  color: var(--ink-900);
+  text-decoration: underline;
+}
+.agentos-root .ncb-md code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  background: var(--hover);
+  border: 1px solid var(--line-2);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+.agentos-root .ncb-md pre {
+  margin: 0.6em 0 0.9em;
+  padding: 0.9em 1em;
+  background: var(--rail);
+  border: 1px solid var(--line-2);
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.agentos-root .ncb-md pre code {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.agentos-root .ncb-md blockquote {
+  margin: 0.6em 0;
+  padding-left: 0.9em;
+  border-left: 3px solid var(--line-2);
+  color: var(--ink-600);
+}
+.agentos-root .ncb-md table {
+  margin: 0.6em 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.agentos-root .ncb-md th,
+.agentos-root .ncb-md td {
+  border: 1px solid var(--line-2);
+  padding: 0.4em 0.7em;
+  text-align: left;
+}
+.agentos-root .ncb-md th {
+  background: var(--rail);
+  font-weight: 600;
+}
+
+/* 过程区里的叙述段：正文样式压一档（.ncb-md 自身是 15px/ink-900），
+   免得旁白和最终回复看起来一样重。 */
+.agentos-root .ncb-proc-note .ncb-md {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-600);
+}
+
+/* 执行过程折叠区里的行（思考 / 工具 / 已决议审批）：不描边、不铺底，
+   只靠 hover 反馈可点，避免过程区变成一叠嵌套的卡片。 */
+.agentos-root .ncb-proc-row {
+  transition: background 0.12s;
+}
+.agentos-root .ncb-proc-row:hover {
+  background: var(--hover);
+}
+
+/* 任务列表里「这条任务还在跑」的呼吸点。ncb-blink 那套 0.25↔1 是给光标用的，
+   闪得太急；运行态要的是稳，慢一点、幅度小一点。 */
+@keyframes ncb-run-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+}
+
+@keyframes ncb-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 等待 AI 员工就绪时的不确定进度条：没有真实进度可报，只表明后台仍在推进。 */
+@keyframes ncb-indeterminate {
+  0% {
+    transform: translateX(-105%);
+  }
+  100% {
+    transform: translateX(335%);
+  }
+}
+.agentos-root .ncb-wait-bar {
+  position: relative;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line-2);
+  overflow: hidden;
+}
+.agentos-root .ncb-wait-bar > i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 30%;
+  border-radius: 2px;
+  background: var(--run);
+  animation: ncb-indeterminate 1.5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .agentos-root .ncb-wait-bar > i {
+    animation: none;
+    opacity: 0.4;
+  }
+}

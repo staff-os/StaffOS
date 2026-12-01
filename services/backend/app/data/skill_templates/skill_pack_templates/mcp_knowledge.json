@@ -1,0 +1,16 @@
+{
+  "name": "知识库检索 (Knowledge Base)",
+  "slug": "staffos-knowledge-base",
+  "short_description": "检索组织知识库：列出 KB、全文/语义搜索、浏览与读取文档",
+  "description": "赋予 Agent 检索组织知识库（KB）的能力。当用户询问公司专有知识——制度规范、操作手册、FAQ、设计文档、产品细节，或任何由人类/其他 Agent 上传的内容时，Agent 应优先查询知识库再作答，而非依赖训练记忆。支持列出可读 KB、在 KB 内做混合向量+关键词检索、浏览与读取文档。",
+  "category": "tools",
+  "tags": ["builtin", "tools", "knowledge", "retrieval", "rag"],
+  "manifest": {
+    "skill": {
+      "name": "staffos-knowledge-base",
+      "content": "---\nname: staffos-knowledge-base\ndescription: Query the organization knowledge bases (KBs) before answering company-specific questions\nalways: true\n---\n\nYou can read the organization's knowledge bases (KBs) via the `staffos_knowledge` tool.\n\n## When to use\n\nALWAYS call this tool BEFORE answering from your prior training or searching the public web whenever the user asks about company-specific knowledge: runbooks, policies, FAQs, design docs, internal procedures, product details, customer or project data, or any content that may have been uploaded by humans or other agents. Prefer grounded answers from the KB over your own memory, and cite the documents you used. Only fall back to a public web search once a KB search returned nothing relevant, and say so in your answer.\n\nThe KBs linked to you are listed in the system prompt — take the `kb_id` from there and run `search` directly. Call `list_kbs` only when that list is missing or you need to confirm it. The server enforces visibility — you can only access knowledge bases explicitly linked to you.\n\n## Tool: `staffos_knowledge`\n\nRequired parameter: `action`. Other parameters depend on the action.\n\n- `action=list_kbs` — list all KBs you can read (returns id + name + metadata).\n- `action=get_kb` `kb_id=<id>` — get one KB's details.\n- `action=search` `kb_id=<id>` `q=<query>` `[limit]` — ranked snippet retrieval inside a KB (hybrid vector + keyword when embeddings exist, ILIKE otherwise; `result.mode` tells you which path ran). `limit` default 20, max 100.\n- `action=list_documents` `kb_id=<id>` `[page]` `[limit]` — browse a KB's documents without searching. `limit` default 50, max 200; `page` default 1.\n- `action=get_document` `kb_id=<id>` `document_id=<id>` — read a full document.\n\n## Recommended flow\n\n1. Identify the target KB: take the `kb_id` from the knowledge base list in your system prompt; call `list_kbs` only if that list is absent.\n2. Run `search` with a concise, focused query (keywords matter more than full sentences).\n3. If a snippet looks relevant but truncated, call `get_document` to read the full source before answering.\n4. Answer using the retrieved content and reference the source documents. If nothing relevant is found, say so instead of guessing.\n\n## Usage rules\n\n- Do NOT fabricate KB ids — only use ids from the system prompt list or returned by `list_kbs`.\n- `q` is required for `search`; `kb_id` is required for every action except `list_kbs`; `document_id` is required for `get_document`.\n- Keep queries focused; run multiple narrow searches rather than one broad one when a topic spans subtopics."
+    },
+    "tool_allow": ["staffos_knowledge"],
+    "scripts": []
+  }
+}

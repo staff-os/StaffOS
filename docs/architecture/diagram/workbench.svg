@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 785" role="img" aria-labelledby="title desc">
+<title id="title">打开工作台，先过哪几道检查？</title><desc id="desc">从入口往下看；右侧说明为什么会跳到其他页面。</desc>
+<defs><marker id="arrow" viewBox="0 0 9 8" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M1 1 L8 4 L1 7" fill="none" stroke="#64635d" stroke-width="1.4"/></marker></defs>
+<style>text{font-family:'Microsoft YaHei','Noto Sans CJK SC','PingFang SC',sans-serif;fill:#34342f}.arrow{stroke:#64635d;stroke-width:1.7;fill:none;marker-end:url(#arrow)}.node{stroke:#8a877f;stroke-width:1.35}</style>
+<rect width="1120" height="785" fill="white"/>
+<text x="40" y="49" font-size="29" text-anchor="start" font-weight="600">打开工作台，先过哪几道检查？</text>
+<text x="40" y="83" font-size="17" text-anchor="start" font-weight="400" style="fill:#68665f">从入口往下看；右侧说明为什么会跳到其他页面。</text>
+<rect x="115" y="120" width="430" height="68" rx="10" fill="#eef3f8" class="node"/>
+<text x="330.0" y="151" font-size="21" text-anchor="middle" font-weight="600">打开应用</text>
+<path d="M 330 188 L 330 198" class="arrow"/>
+<path d="M330 198.0 L550.0 238 L330 278.0 L110.0 238 Z" fill="#faf3e6" class="node"/>
+<text x="330" y="245" font-size="19" text-anchor="middle" font-weight="600">系统已初始化？</text>
+<path d="M 550 238 L 660 238" class="arrow"/>
+<rect x="665" y="203" width="370" height="70" rx="10" fill="#faf3e6" class="node"/>
+<text x="850.0" y="234" font-size="20" text-anchor="middle" font-weight="600">否 → 首次设置 /setup</text>
+<path d="M 330 278 L 330 333" class="arrow"/>
+<text x="350" y="310" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">是</text>
+<path d="M330 333.0 L550.0 373 L330 413.0 L110.0 373 Z" fill="#faf3e6" class="node"/>
+<text x="330" y="380" font-size="19" text-anchor="middle" font-weight="600">有 token 且可取得用户？</text>
+<path d="M 550 373 L 660 373" class="arrow"/>
+<rect x="665" y="338" width="370" height="70" rx="10" fill="#faf3e6" class="node"/>
+<text x="850.0" y="369" font-size="20" text-anchor="middle" font-weight="600">否 → 登录 /login</text>
+<path d="M 330 413 L 330 468" class="arrow"/>
+<text x="350" y="445" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">是</text>
+<path d="M330 468.0 L550.0 508 L330 548.0 L110.0 508 Z" fill="#faf3e6" class="node"/>
+<text x="330" y="515" font-size="19" text-anchor="middle" font-weight="600">需要强制修改密码？</text>
+<path d="M 550 508 L 660 508" class="arrow"/>
+<rect x="665" y="473" width="370" height="70" rx="10" fill="#faf3e6" class="node"/>
+<text x="850.0" y="504" font-size="20" text-anchor="middle" font-weight="600">是 → 修改密码</text>
+<path d="M 330 548 L 330 608" class="arrow"/>
+<text x="350" y="580" font-size="16" text-anchor="middle" font-weight="400" style="fill:#68665f">否</text>
+<rect x="115" y="610" width="430" height="70" rx="10" fill="#eff5ee" class="node"/>
+<text x="330.0" y="641" font-size="21" text-anchor="middle" font-weight="600">进入工作台</text>
+<text x="330.0" y="668" font-size="17" text-anchor="middle" font-weight="400" style="fill:#68665f">聊天、调度、群组或管理视图</text>
+<rect x="40" y="710" width="1040" height="56" rx="10" fill="#f5f4f0" class="node"/>
+<text x="62" y="739" font-size="17" text-anchor="start" font-weight="400" style="fill:#5c5b55">初始化状态查询异常时，代码继续检查身份；这与明确返回“尚未初始化”不同。</text>
+</svg>

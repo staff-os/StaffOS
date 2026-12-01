@@ -1,0 +1,56 @@
+{
+  // OpenClaw 配置模板
+  // 由 docker-entrypoint.sh 通过 envsubst 替换 ${} 占位符后生成 openclaw.json
+  // 完整 schema: src/config/zod-schema.ts (OpenClawSchema)
+
+  "gateway": {
+    "port": ${OPENCLAW_GATEWAY_PORT},
+    "bind": "${OPENCLAW_GATEWAY_BIND}",
+    "auth": {
+      "mode": "token",
+      "token": "${OPENCLAW_GATEWAY_TOKEN}",
+      "rateLimit": {
+        "maxAttempts": 10,
+        "windowMs": 60000,
+        "lockoutMs": 300000
+      }
+    },
+    "http": {
+      "endpoints": {
+        // OpenAI 兼容端点：默认关闭，启用后插件（wecom/dingtalk）才能调 /v1/chat/completions
+        "chatCompletions": { "enabled": true }
+      }
+    },
+    "controlUi": {
+      "enabled": true,
+      "dangerouslyAllowHostHeaderOriginFallback": true,
+      "dangerouslyDisableDeviceAuth": true
+    }
+  },
+
+  "plugins": {
+    // 预置/推送到 /root/.openclaw/extensions/ 的插件必须加到 allow 里，
+    // 否则 openclaw 会报 "loaded without install/load-path provenance" 并触发 register 重扫
+    "allow": ["dingtalk", "staffos"],
+    "load": {
+      "paths": []
+    },
+    // 记忆槽位：默认使用内置 memory-core（跨会话持久化 + 语义检索）
+    // 可选值: "memory-core"（内置）, "none"（关闭）, 或第三方插件名
+    "slots": {
+      "memory": "memory-core"
+    }
+  },
+
+  "tools": {
+    "exec": {
+      "security": "full",
+      "ask": "off"
+    },
+    "allow": ["web_fetch", "exec"]
+  },
+
+  "logging": {
+    "level": "${OPENCLAW_LOG_LEVEL}"
+  }
+}

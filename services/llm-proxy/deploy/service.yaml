@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: staffos-llm-proxy
+  labels:
+    app: staffos-llm-proxy
+spec:
+  type: ClusterIP
+  selector:
+    app: staffos-llm-proxy
+  ports:
+    - port: 80
+      targetPort: 8080
+      protocol: TCP

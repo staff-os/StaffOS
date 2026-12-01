@@ -1,0 +1,16 @@
+{
+  "name": "效能数据读取 (Performance Reader)",
+  "slug": "staffos-performance-reader",
+  "short_description": "读取个人及团队效能指标，支持 ROI 评估",
+  "description": "提供 Agent 读取效能数据的能力，包括任务完成率、产出价值、Token 消耗及 ROI 指标。支持查看团队平均水平以进行自我优化。",
+  "category": "tools",
+  "tags": ["tools", "performance", "self-management"],
+  "manifest": {
+    "skill": {
+      "name": "staffos-performance-reader",
+      "content": "---\nname: staffos-performance-reader\ndescription: 读取效能数据的工具\nalways: true\n---\n\n你可以通过 `staffos_performance.py` 脚本访问效能指标。\n\n## 使用方法\n\n```bash\npython3 ~/.staffos/tools/staffos_performance.py <action> [options]\n```\n\n## 操作\n- `get_my_performance [--instance-id ID]` -- 查看你自己的效能指标\n- `get_team_performance` -- 查看团队所有成员的指标（用于对比）\n- `collect_performance` -- 触发一次新的数据采集\n- `attribute_tokens` -- 将 Token 成本归属到具体任务上\n\n## 响应字段说明\n- `task_completion_rate`: 任务完成率 (0.0 ~ 1.0)\n- `total_value_created`: 已完成任务的总价值产出\n- `total_token_cost`: 消耗的总 Token 数量\n- `roi_per_1k_tokens`: 每千次 Token 消耗产生的价值 (ROI)\n\n## 使用规则\n- 定期检查你的效能以识别改进点。\n- 与团队平均水平对比，而不是绝对标准。\n- 利用数据进行自我改进决策。\n- 关注提升 ROI（即单位 Token 的产出价值）。\n- 在读取指标前，建议先调用 `collect_performance` 获取最新数据。"
+    },
+    "tool_allow": ["staffos_performance"],
+    "scripts": ["staffos_performance.py"]
+  }
+}

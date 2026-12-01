@@ -1,0 +1,8 @@
+# .claudeignore
+node_modules/
+dist/
+*.log
+coverage/
+.next/
+*.min.js
+*.map

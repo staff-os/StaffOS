@@ -1,0 +1,18 @@
+{
+  "id": "staffos",
+  "version": "0.1.0",
+  "name": "StaffOS Bridge",
+  "description": "Bridges QwenPaw to the StaffOS workspace tunnel (workbench chat, collaboration and skill learning).",
+  "author": "StaffOS",
+  "type": "channel",
+  "entry": {
+    "backend": "main.py"
+  },
+  "qwenpaw_version": {
+    "min": "2.0.0",
+    "max": "3.0.0"
+  },
+  "meta": {
+    "channel": "staffos"
+  }
+}

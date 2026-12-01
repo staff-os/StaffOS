@@ -1,0 +1,265 @@
+[project]
+name = "staffos-backend"
+version = "0.1.0"
+description = "StaffOS - K8s visual management console for StaffOS"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "python-multipart>=0.0.18",
+    # Database (PostgreSQL)
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    # Auth
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    # HTTP client (飞书 SSO)
+    "httpx>=0.28.0",
+    # Config
+    "pydantic-settings>=2.7.0",
+    # Email validation (for EmailStr)
+    "email-validator>=2.1.0",
+    # Encryption (KubeConfig AES-256-GCM)
+    "cryptography>=44.0.0",
+    # K8s
+    "kubernetes-asyncio>=31.1.0",
+    "pyyaml>=6.0.3",
+    "croniter>=6.0.0",
+    "lark-oapi>=1.5.3",
+    # Email (SMTP)
+    "aiosmtplib>=3.0.0",
+    # Object Storage (S3 compatible)
+    "boto3>=1.35.0",
+    # Database migrations
+    "alembic>=1.13.0",
+    # Knowledge base document parsing
+    "pypdf>=4.0.0",
+    "python-docx>=1.1.0",
+    # Knowledge base vector recall (pgvector + SQLAlchemy adapter)
+    "pgvector>=0.3.0",
+    # 内置 embedding 模型（bge-small-zh-v1.5 int8 ONNX，权重在 app/data/embedding/）。
+    # CPU 推理，不引 torch —— onnxruntime + tokenizers 合计约 25MB wheel。
+    "onnxruntime>=1.20.0",
+    "tokenizers>=0.21.0",
+    "ldap3>=2.9.1",
+    # MCP (Model Context Protocol) — tool listing & testing
+    "mcp>=1.26.0",
+]
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.1",
+    "mypy>=2.4.1",
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.8.0",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+# app/data 下是下发到 AI 员工容器里运行的技能脚本与内置技能包（标准库 CLI，print 输出 JSON 是约定），
+# 不属于后端代码。显式排除：仅靠 .gitignore 的 data/ + !services/backend/app/data/ 时，
+# Ruff 在 Windows 上对该目录是否纳入检查结果不稳定。
+extend-exclude = ["app/data"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "N", "W", "UP",
+    "B",                                # bugbear：可变默认参数、循环变量闭包等常见缺陷
+    "S102", "S301", "S307", "S506",     # exec / pickle / eval / yaml.load 等危险调用
+    "T201",                             # 业务代码用 logging，不用 print
+    "G004",                             # 日志消息不用 f-string，交给 logging 延迟格式化
+]
+ignore = [
+    "E501", "UP017", "UP042", "E702", "UP035", "UP041", "UP046", "N818",
+    # 存量较多且需逐处判断，留给第二阶段的增量棘轮处理，不在此一次性开启
+    "B904",                             # except 内 raise 未带 from（64 处）
+    "B905",                             # zip() 未显式 strict（10 处）
+]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI 依赖注入写在默认参数里是框架约定，不是可变默认值
+extend-immutable-calls = [
+    "fastapi.Body", "fastapi.Cookie", "fastapi.Depends", "fastapi.File", "fastapi.Form",
+    "fastapi.Header", "fastapi.Path", "fastapi.Query", "fastapi.Security",
+    # 写作 Depends(_get_current_user_dep())，只返回依赖函数本身
+    "app.core.deps._get_current_user_dep",
+    "app.core.deps._get_current_user_or_agent_dep",
+    "app.api.blackboard._get_current_user_or_agent_dep",
+    "app.api.workspaces._get_current_user_from_query_dep",
+    "app.api.workspaces._get_current_user_or_agent_dep",
+    "app.api.performance._get_current_user_dep",
+]
+
+[tool.ruff.lint.isort]
+# 保持 from x import (a as b, c as d) 为一条语句，带 noqa 的延迟导入不会被拆开
+combine-as-imports = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T201"]
+
+[tool.mypy]
+# 目前只在 PR 上报告「本次新增了哪些类型诊断」（scripts/type_diff.py），不阻塞合并；
+# 新增诊断稳定在低位后，再对 app/services 等核心目录改为阻塞
+python_version = "3.12"
+files = ["app"]
+exclude = ["^app/data/"]
+ignore_missing_imports = true
+show_error_codes = true
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+exclude_type_checking_imports = true
+# ignore_imports 是存量违规基线：违规修好后对应条目不再匹配，lint-imports 会报错，
+# 迫使同步删掉该行。基线只减不增，新代码不得新增条目。
+unmatched_ignore_imports_alerting = "error"
+
+[[tool.importlinter.contracts]]
+id = "layers"
+name = "分层：传输层 → services → models/schemas → 基础设施"
+type = "layers"
+# 「:」分隔的同层模块可以互相导入。core 按职责拆开：依赖注入 / 鉴权 / 中间件属于传输层，
+# 配置、数据库会话、异常、钩子属于最底层。
+layers = [
+    "app.api : app.core.deps : app.core.security : app.core.api_key_auth : app.core.middleware",
+    "app.services",
+    "app.models : app.schemas",
+    "app.core.config : app.core.db : app.core.exceptions : app.core.hooks : app.utils",
+]
+ignore_imports = [
+    "app.services.audit_handler -> app.core.deps",
+    "app.services.audit_handler -> app.core.security",
+    "app.services.auth.ldap_auth -> app.core.security",
+    "app.services.auth_service -> app.core.security",
+    "app.services.backup_service -> app.core.deps",
+    "app.services.builtin_agents -> app.core.deps",
+    "app.services.cluster_service -> app.core.security",
+    "app.services.collaboration_service -> app.api.workspaces",
+    "app.services.collaboration_service -> app.core.deps",
+    "app.services.deploy_service -> app.core.deps",
+    "app.services.dispatch.orchestrator -> app.api.workspaces",
+    "app.services.external_idempotency -> app.core.deps",
+    "app.services.instance_gateway_token -> app.core.security",
+    "app.services.instance_schedule_service -> app.core.deps",
+    "app.services.instance_service -> app.api.workspaces",
+    "app.services.instance_service -> app.core.deps",
+    "app.services.k8s.client_manager -> app.core.security",
+    "app.services.knowledge.dify_adapter -> app.core.security",
+    "app.services.knowledge.external_api_service -> app.core.security",
+    "app.services.knowledge.external_retrieval -> app.core.security",
+    "app.services.knowledge.ingest_worker -> app.core.deps",
+    "app.services.knowledge.permissions -> app.core.security",
+    "app.services.llm_config_service -> app.core.deps",
+    "app.services.memory_consolidation_service -> app.core.deps",
+    "app.services.pushed_run_service -> app.core.deps",
+    "app.services.runtime.context_bridges.channel_plugin -> app.core.deps",
+    "app.services.runtime.context_bridges.mcp_bridge -> app.core.deps",
+    "app.services.runtime.context_bridges.system_prompt -> app.core.deps",
+    "app.services.runtime.hooks.builtin -> app.core.deps",
+    "app.services.runtime.messaging.middlewares.transport -> app.api.workspaces",
+    "app.services.runtime.transport.channel_transport -> app.api.workspaces",
+    "app.services.runtime.transport.channel_transport -> app.core.deps",
+    "app.services.schedule_runner -> app.api.workspaces",
+    "app.services.security.plugins.approval_channel -> app.core.deps",
+    "app.services.session_tasks -> app.core.deps",
+    "app.services.skill_service -> app.api.workspaces",
+    "app.services.skill_service -> app.core.deps",
+    "app.services.task_acceptance -> app.core.deps",
+    "app.services.tunnel.adapter -> app.api.workspaces",
+    "app.services.tunnel.adapter -> app.core.deps",
+    "app.services.webhook_delivery -> app.core.deps",
+    "app.services.workbench_service -> app.core.deps",
+    "app.services.workspace_actor_access -> app.core.security",
+    "app.services.workspace_service -> app.api.workspaces",
+    "app.services.workspace_service -> app.core.deps",
+    "app.services.workspace_service -> app.core.security",
+    "app.services.workspace_template_deploy_service -> app.core.deps",
+]
+
+[[tool.importlinter.contracts]]
+id = "models-schemas-pure"
+name = "models / schemas 不依赖 services、api"
+type = "forbidden"
+source_modules = ["app.models", "app.schemas"]
+forbidden_modules = ["app.services", "app.api"]
+ignore_imports = []
+
+[[tool.importlinter.contracts]]
+id = "services-no-transport"
+name = "services 不依赖 api 与 fastapi（协议错误只在传输层出现）"
+type = "forbidden"
+source_modules = ["app.services"]
+forbidden_modules = ["app.api", "fastapi"]
+# 只管直接导入：经 app.core.deps 等传输层模块的间接依赖由 layers 契约负责，避免同一问题重复登记
+allow_indirect_imports = true
+ignore_imports = [
+    "app.services.auth_service -> fastapi",
+    "app.services.collaboration_service -> app.api.workspaces",
+    "app.services.dispatch.orchestrator -> app.api.workspaces",
+    "app.services.instance_service -> app.api.workspaces",
+    "app.services.runtime.messaging.middlewares.transport -> app.api.workspaces",
+    "app.services.runtime.transport.channel_transport -> app.api.workspaces",
+    "app.services.schedule_runner -> app.api.workspaces",
+    "app.services.skill_service -> app.api.workspaces",
+    "app.services.tunnel.adapter -> app.api.workspaces",
+    "app.services.workspace_actor_access -> fastapi",
+    "app.services.workspace_service -> app.api.workspaces",
+]
+
+[[tool.importlinter.contracts]]
+id = "skill-install-adapters-independent"
+name = "各引擎技能安装适配器互不导入"
+type = "independence"
+modules = [
+    "app.services.runtime.dataagent_skill_install_adapter",
+    "app.services.runtime.hermes_skill_install_adapter",
+    "app.services.runtime.noop_skill_install_adapter",
+    "app.services.runtime.openclaw_skill_install_adapter",
+    "app.services.runtime.qwenpaw_skill_install_adapter",
+]
+ignore_imports = [
+    "app.services.runtime.openclaw_skill_install_adapter -> app.services.openclaw_session",
+    "app.services.runtime.qwenpaw_skill_install_adapter -> app.services.runtime.registries.runtime_registry",
+    "app.services.runtime.skill_install_adapter -> app.services.runtime.registries.runtime_registry",
+]
+
+[[tool.importlinter.contracts]]
+id = "compute-providers-independent"
+name = "各算力 provider 互不导入"
+type = "independence"
+modules = [
+    "app.services.runtime.compute.docker_provider",
+    "app.services.runtime.compute.k8s_provider",
+    "app.services.runtime.compute.process_provider",
+]
+ignore_imports = [
+    "app.services.builtin_agents -> app.services.runtime.compute.docker_provider",
+    "app.services.deploy_service -> app.services.runtime.registries.compute_registry",
+    "app.services.instance_service -> app.services.runtime.compute.docker_provider",
+    "app.services.instance_service -> app.services.runtime.registries.compute_registry",
+    "app.services.runtime.compute.k8s_provider -> app.services.instance_service",
+    "app.services.tunnel.adapter -> app.services.builtin_agents",
+]
+
+[[tool.importlinter.contracts]]
+id = "deploy-modes-independent"
+name = "K8s 部署模式互不导入"
+type = "independence"
+modules = [
+    "app.services.deploy.basic_k8s",
+    "app.services.deploy.full_k8s",
+]
+ignore_imports = [
+    "app.services.deploy.full_k8s -> app.services.deploy.basic_k8s",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+# pytest-asyncio 1.x 起不再认自定义的 event_loop fixture。conftest 里的 engine 是
+# 模块级单例，连接绑在首次使用它的事件循环上；若每个用例各起一个循环，asyncpg 会报
+# "another operation is in progress"。统一改成 session 作用域，全程共用一个循环。
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
