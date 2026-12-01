@@ -20,12 +20,14 @@
 
 | 改动内容 | 优先查看的文档 |
 | --- | --- |
-| API、路由、中间件、数据库模型 | [后端架构设计](../design/backend-modules.md) |
-| 页面与交互流程 | [前端设计系统](../design/frontend-design-system.md)、[工作台架构](../architecture/01-workbench.md) |
+| API、路由、中间件、数据库模型 | [API 与控制面](../architecture/02-control-plane.md)、[后端模块设计](../design/backend-modules.md) |
+| 对外 API（`/api/v1/external`） | [外部 API 设计](../design/external-api.md) |
+| 工具审批与工具权限 | [工具审批交互](../design/tool-approval.md)、[工具权限策略](../design/tool-permission-policy.md) |
+| 页面与交互流程 | [工作台设计系统](../design/frontend-design-system.md)、[工作台架构](../architecture/01-workbench.md) |
 | K8s 资源定义 | [计算后端部署](../guides/compute-provider.md)、[实例交付架构](../architecture/03-provisioning.md) |
 | 部署与镜像构建 | [公开源码版部署](../guides/public-setup.md)、[引擎镜像构建](../../artifacts/README.md) |
-| 技术栈或整体架构 | [后端架构设计](../design/backend-modules.md)、[架构导读](../architecture/README.md) |
-| 基础设施组件 | [后端架构设计](../design/backend-modules.md)、[运行与维护架构](../architecture/07-operations.md) |
+| 技术栈或整体架构 | [后端 README](../../services/backend/README.md)、[架构导读](../architecture/README.md) |
+| 基础设施组件 | [计算后端部署](../guides/compute-provider.md)、[运行与维护架构](../architecture/07-operations.md) |
 
 配置、启动方式和目录结构变动时，按影响范围同步 [根 README](../../README.md)、[后端 README](../../services/backend/README.md)、[工作台 README](../../services/workbench/README.md) 和[制品 README](../../artifacts/README.md)。
 

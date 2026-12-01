@@ -1,12 +1,8 @@
-# 后端架构设计
+# 后端模块设计
 
-## 技术栈
+本文记录后端若干业务模块的数据模型、接口与关键约定：工作区黑板、Agent 鉴权、实例访问令牌、管理端会话、记忆系统和 SOP。整体分层与请求链路见[架构与代码导读](../architecture/README.md)，技术栈、目录结构与本地开发见[后端 README](../../services/backend/README.md)。
 
-- Python 3.12 + FastAPI + SQLAlchemy（async） + PostgreSQL（火山云 RDS）
-- 包管理：uv
-- 部署：K8s（火山云 VKE）
-
-### 数据库连接池
+## 数据库连接池
 
 SQLAlchemy AsyncAdaptedQueuePool 配置（环境变量可覆盖）：
 
@@ -17,7 +13,7 @@ SQLAlchemy AsyncAdaptedQueuePool 配置（环境变量可覆盖）：
 
 总可用连接 = `DB_POOL_SIZE` + `DB_POOL_MAX_OVERFLOW`（默认 30）。SSE 流式端点使用独立的短生命周期 session，不占用连接池配额。
 
-## 核心数据模型
+## 工作区黑板
 
 ### workspace_tasks（工作区任务）
 
@@ -68,7 +64,7 @@ SQLAlchemy AsyncAdaptedQueuePool 配置（环境变量可覆盖）：
 - `obj_type=objective`：顶层目标（O），无 parent_id
 - `obj_type=key_result`：关键结果（KR），parent_id 指向所属 O
 
-### API 路由
+### 黑板接口
 
 | 方法 | 路径 | 认证方式 | 说明 |
 |------|------|---------|------|
@@ -87,20 +83,6 @@ SQLAlchemy AsyncAdaptedQueuePool 配置（环境变量可覆盖）：
 | GET | /workspaces/trust-policies/check | JWT / proxy_token | 信任策略检查 |
 | POST | /workspaces/approval-requests | JWT / proxy_token | 提交审批请求 |
 | GET | /workspaces/{ws}/decision-records | JWT / proxy_token | 决策记录列表 |
-| GET | /orgs/{org_id}/akr-summary | JWT only | 组织级 AKR 汇总视图（需组织管理员） |
-
-### 认证依赖说明
-
-后端提供两套认证依赖，根据端点是否需要 AI 员工访问来选择：
-
-| 依赖函数 | 认证方式 | 适用场景 |
-|---------|---------|---------|
-| `get_current_user` | JWT only | 仅人类用户可访问的端点（组织管理等） |
-| `get_current_user_or_agent` | JWT + proxy_token fallback | 人类和 AI 员工均可访问（黑板、成员列表、效能等） |
-| `get_current_org` | JWT only + org 解析 | 需要组织上下文的人类专用端点 |
-| `get_current_org_or_agent` | JWT / proxy_token + org 解析 | 需要组织上下文且 AI 员工可访问（信任策略等） |
-
-`proxy_token` 认证流程：Bearer token 匹配 `instances.proxy_token` -> 找到实例创建者 -> 返回创建者的 User 对象。AI 员工以创建者身份调用 API，继承其组织和工作区权限。
 
 ### 持续工作循环机制
 
@@ -108,21 +90,20 @@ SQLAlchemy AsyncAdaptedQueuePool 配置（环境变量可覆盖）：
 - **事件即时**：任务状态变更时 SSE 广播 `task:status_changed`，后端同时发送系统消息提醒 Agent
 - **人类手动**：管理者在黑板创建/分配任务
 
-### Docker Compute Provider 数据目录
+## Agent 鉴权
 
-Docker 实例数据统一存放在 `DOCKER_DATA_DIR` 指向的目录（默认 `~/.staffos/docker-instances`），由 `docker_constants.py` 定义。
+`app/core/security.py` 提供两种认证依赖，按端点是否需要 AI 员工访问选择：
 
-Docker Compose 部署时，宿主机目录在 macOS/Linux 默认使用 `$HOME/.staffos/docker-instances`；Windows 则必须通过 `STAFFOS_DATA_DIR` 显式指定，否则 Compose 直接报错。后端容器内的 `DOCKER_DATA_DIR` 固定为 `/staffos-data`，用于本地读写 compose 文件和实例数据；`DOCKER_HOST_DATA_DIR` 保存宿主机原始路径，专门用于生成交给宿主机 Docker daemon 执行的 bind mount 源路径。
+| 依赖函数 | 认证方式 | 适用场景 |
+|---------|---------|---------|
+| `get_current_user` | JWT only | 仅人类用户可访问的端点 |
+| `get_current_user_or_agent` | JWT 优先，失败后回退 proxy_token | 人类和 AI 员工均可访问（黑板、成员列表、效能等） |
 
-| 变量 | 作用域 | 说明 |
-|---|---|---|
-| `DOCKER_DATA_DIR` | 后端进程 | 容器内工作目录；宿主机直跑时仍可直接指向实际数据目录 |
-| `DOCKER_HOST_DATA_DIR` | 后端进程 | 宿主机原始路径，供生成子 compose bind source 使用 |
-| `STAFFOS_DATA_DIR` | docker-compose.yml | 宿主机数据目录；Windows 必填，Mac/Linux 可选 |
+`proxy_token` 认证流程：Bearer token 匹配 `instances.proxy_token` -> 找到实例创建者 -> 返回创建者的 User 对象。AI 员工以创建者身份调用 API，继承其组织和工作区权限。
 
-### 实例访问令牌查看与重设
+## 实例访问令牌查看与重设
 
-#### Portal（用户门户）接口
+### Portal（用户门户）接口
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
@@ -130,7 +111,7 @@ Docker Compose 部署时，宿主机目录在 macOS/Linux 默认使用 `$HOME/.s
 | POST | /instances/{instance_id}/sync-token | 从运行中 Pod 日志同步当前令牌，仅用于补齐缺失令牌 |
 | POST | /instances/{instance_id}/regenerate-token | 生成新的访问令牌，写回配置并触发实例重启 |
 
-#### 数据一致性要求
+### 数据一致性要求
 
 - **数据库字段**：
   - `instances.proxy_token`：作为 OpenClaw gateway（网关）认证令牌来源
@@ -140,7 +121,7 @@ Docker Compose 部署时，宿主机目录在 macOS/Linux 默认使用 `$HOME/.s
   - ConfigMap 中的 `OPENCLAW_GATEWAY_TOKEN` 与 `STAFFOS_TOKEN` 必须与数据库保持一致
   - `openclaw.json` 中的 `gateway.auth.token` 由 `instance.proxy_token` 注入
 
-#### 重设链路
+### 重设链路
 
 1. Portal 调用 `POST /instances/{instance_id}/regenerate-token`
 2. 后端生成新令牌（沿用 `secrets.token_hex(24)`）
@@ -149,13 +130,13 @@ Docker Compose 部署时，宿主机目录在 macOS/Linux 默认使用 `$HOME/.s
 5. 后端复用 `restart_instance()` 触发实例重启
 6. Portal 轮询实例状态，待 `restarting`（重启中）恢复为 `running`（运行中）后结束提示
 
-#### 失败处理
+### 失败处理
 
 - ConfigMap 更新或重启触发失败时，后端需回滚数据库中的令牌相关字段
 - 如已写入 ConfigMap，则需尽量恢复旧 ConfigMap 内容，避免前端显示新令牌、实例仍运行旧令牌的状态分裂
 - `sync-token` 在补齐令牌时，也必须同步回填 `instances.proxy_token`，避免 `gateway.auth.token` 继续读取旧值或空值
 
-### 管理端会话管理 API
+## 管理端会话 API
 
 管理员可全局查看和管理所有用户的工作台会话，路由文件 `app/api/portal/sessions_admin.py`，挂载在 `api_router` 下前缀 `/workbench`，使用 `require_admin` 依赖做权限控制。
 
@@ -166,11 +147,11 @@ Docker Compose 部署时，宿主机目录在 macOS/Linux 默认使用 `$HOME/.s
 | GET | /workbench/admin/sessions/{session_id}/messages | 查看任意会话的消息内容（分页） |
 | DELETE | /workbench/admin/sessions/{session_id} | 软删除任意会话（管理员操作，无属主检查） |
 
-### 记忆系统
+## 记忆系统
 
 AI 员工的记忆系统让 AI 员工保留跨会话的工作上下文。记忆分为三层：每日记忆（`memory/`）、摘要整合（`digest/`）、兴趣主题（`interests.yaml`）。
 
-#### 记忆分层架构
+### 记忆分层架构
 
 | 层级 | 存储位置 | 说明 |
 |------|---------|------|
@@ -178,7 +159,7 @@ AI 员工的记忆系统让 AI 员工保留跨会话的工作上下文。记忆�
 | 摘要整合 | agent 工作区 `digest/*.md` | 定期对 `memory/` 目录进行 LLM 摘要整合后的结果 |
 | 兴趣主题 | agent 工作区 `digest/interests.yaml` | 从记忆中提取的长期兴趣主题列表（仅 QwenPaw 引擎自动生成） |
 
-#### 跨引擎记忆读写服务（MemoryService）
+### 跨引擎记忆读写服务（MemoryService）
 
 `app/services/memory_service.py` 提供统一的记忆文件读写接口，通过 `RemoteFS`（DockerFS / PodFS）访问 agent 工作区：
 
@@ -192,7 +173,7 @@ AI 员工的记忆系统让 AI 员工保留跨会话的工作上下文。记忆�
 
 所有文件操作通过 `agent_workspace_rel_for(runtime, agent_key)` 定位工作区，严格按 agent 隔离。
 
-#### 上下文注入机制
+### 上下文注入机制
 
 `build_context_prompt()` 新增 `memory_context` 参数，在「近期对话」之前插入「长期记忆」段落。三个调用方统一注入：
 
@@ -202,7 +183,7 @@ AI 员工的记忆系统让 AI 员工保留跨会话的工作上下文。记忆�
 
 记忆读取失败时降级处理（log warning，不阻塞主流程）。
 
-#### 主动记忆调度器（ProactiveScheduler）
+### 主动记忆调度器（ProactiveScheduler）
 
 `app/services/proactive_scheduler.py` 是平台级主动对话调度器，60 秒轮询检查所有 `running` 且 `proactive_enabled=True` 的实例的触发条件：
 
@@ -216,7 +197,7 @@ AI 员工的记忆系统让 AI 员工保留跨会话的工作上下文。记忆�
 
 `proactive_enabled` 字段控制是否参与主动跟进调度，默认关闭。所有实例（包括通用助手）均默认不开启主动跟进，需用户在详情-记忆 Tab 中手动开启。ProactiveScheduler 当前已在 `main.py` 中暂停启动，避免空闲触发产生大量无效消息。
 
-#### 记忆管理 API
+### 记忆管理 API
 
 路由文件 `app/api/portal/memory.py`：
 
@@ -230,11 +211,11 @@ AI 员工的记忆系统让 AI 员工保留跨会话的工作上下文。记忆�
 | PATCH | /instances/{id}/proactive/enabled | 开关主动跟进 |
 | POST | /instances/{id}/proactive/trigger | 手动触发一次主动对话 |
 
-### SOP（标准操作流程）
+## SOP（标准操作流程）
 
 SOP 让 AI 员工按定义好的流程处理任务。用户在后端定义图结构流程（节点 + 边），编译器将图结构编译为 `SKILL.md` 文本指令，通过现有 Skill 下发管线安装到实例。不修改闭源引擎，不引入 Python 执行引擎。
 
-#### 数据模型
+### 数据模型
 
 三张表存储 SOP 的图结构：
 
@@ -246,7 +227,7 @@ SOP 让 AI 员工按定义好的流程处理任务。用户在后端定义图结
 
 三张表均继承 `BaseModel`（UUID PK + timestamps + soft delete）。`sops` 表的 `(slug, org_id)` 组合使用 Partial Unique Index 保证唯一性。
 
-#### SOP 编译器
+### SOP 编译器
 
 `app/services/sop_compiler.py` 负责将图结构编译为 `SKILL.md`：
 
@@ -254,11 +235,11 @@ SOP 让 AI 员工按定义好的流程处理任务。用户在后端定义图结
 2. **条件边分组**：同一源节点的多条边按 priority 排序，condition 非空的边标注为条件跳转
 3. **编译为 Markdown**：生成 YAML front matter + 触发条件 + 流程步骤 + 条件跳转规则 + 终止条件
 
-#### SOP 与 Skill 的关系
+### SOP 与 Skill 的关系
 
 SOP 发布时编译器自动生成/更新一条 `Skill` 记录（slug 为 `sop-{sop.slug}`，source 为 `sop`），manifest 中包含编译后的 `SKILL.md` 文件内容。安装到实例走 `skill_service.install_skill_prerestart()` 管线，卸载走 `skill_service.uninstall_skill()` 管线。
 
-#### SOP API
+### SOP API
 
 路由文件 `app/api/sop.py`，挂载在 `api_router` 下前缀 `/sops`：
 

@@ -1,4 +1,4 @@
-# Compute Provider 部署指南
+# 计算后端部署指南
 
 > 面向管理员：如何在 StaffOS 中配置计算集群，让 AI 实例有地方跑。
 
@@ -82,7 +82,7 @@ STAFFOS_DATA_DIR=C:\Users\你的用户名\.staffos\docker-instances
 TZ=UTC
 ```
 
-启动平台后，在 Portal **组织设置 -> 集群** 页面点击"添加集群"，选择 **Docker** 类型即可。后端会自动执行 `docker compose version` 验证环境可用性。
+启动平台后，在管理端 **基础设施 → 集群管理** 页面点击"添加集群"，选择 **Docker** 类型即可。后端会自动执行 `docker compose version` 验证环境可用性。
 
 ### 2.2 本地开发方式（`./dev.sh`）
 
@@ -171,7 +171,7 @@ StaffOS 需要以下 K8s API 权限来管理实例：
 
 ### 3.2 添加 K8s 集群
 
-在 Portal **组织设置 → 集群** 页面操作：
+在管理端 **基础设施 → 集群管理** 页面操作：
 
 1. 点击"添加集群"
 2. 选择 **Kubernetes** 类型
@@ -326,7 +326,6 @@ TUNNEL_BASE_URL=wss://ws.your-domain.com/api/v1/tunnel/connect
 | `VKE_SUBNET_ID` | 火山云 VKE 集群需要 | VKE 子网 ID | — |
 | `EGRESS_DENY_CIDRS` | 否 | NetworkPolicy 出站拒绝 CIDR | — |
 | `EGRESS_ALLOW_PORTS` | 否 | NetworkPolicy 出站允许端口 | — |
-| `IMAGE_REGISTRY` | 否 | 镜像仓库地址前缀 | — |
 
 ---
 
