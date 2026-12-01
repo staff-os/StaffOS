@@ -885,7 +885,6 @@ async def upsert_user_llm_key(
     个人 Key 入口已随统一宿主下线，只剩 codex 一条例外——它的 api_key 是本地
     CLI 的哨兵值（``__CODEX_CLI__``），不是真凭据，也就没有「同容器互相覆盖」
     的问题。存量 Key 仍可读可删，不然已经在用的智能体会当场断掉。
-    见 docs/统一宿主承载全部智能体方案.md §2.3。
     """
     if not is_codex_provider(body.provider):
         raise BadRequestError(

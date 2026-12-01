@@ -38,7 +38,7 @@ logger = logging.getLogger(__name__)
 # 会在模型请求头里带 `x-staffos-session-key` 的引擎。
 #
 # dataagent 由派生镜像的构建期补丁注入（`artifacts/dataagent-image/`），
-# 上游仓库不动，见 docs/细粒度日志审计.md §6。名单外的引擎走推断归位 ——
+# 上游仓库不动。名单外的引擎走推断归位 ——
 # 拿 instance_id 加轮次时间区间反推，精度边界见 `Attribution`。
 #
 # 这张名单只影响**会话级**的「是否精确归位」提示。单次调用的归属仍按有没有真的

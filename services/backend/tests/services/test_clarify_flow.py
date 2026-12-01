@@ -296,5 +296,5 @@ async def test_ask_clarification_parks_the_run(monkeypatch) -> None:
 
 
 def test_clarify_max_rounds_is_sane() -> None:
-    """反复盘问比让用户在候选列表里点一次更烦（UX 方案 §2.1）。"""
+    """反复盘问比让用户在候选列表里点一次更烦。"""
     assert 1 <= CLARIFY_MAX_ROUNDS <= 2

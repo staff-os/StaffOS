@@ -11,7 +11,7 @@
 :class:`ChatFrameState` 自己决定收尾动作即可。
 
 ``workbench.py`` 那份暂时没动：它在同一个循环里夹着 ``yield`` 往 SSE 吐，改造要
-连生成器结构一起动，风险与本次修复无关。见 docs/后台任务运行可见与自动汇报.md。
+连生成器结构一起动，风险与本次修复无关。
 """
 
 from __future__ import annotations

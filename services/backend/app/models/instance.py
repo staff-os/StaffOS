@@ -208,8 +208,7 @@ class Instance(BaseModel):
     # 的提示注入变成常驻的。
     #
     # **边界**：这拦的是后端写入。智能体在自己 Pod 里直接写 memory/ 目录后端拦
-    # 不住，那要在 Pod spec 层把目录挂只读，且要重新部署才生效。见
-    # docs/记忆写入版本化与只读.md。
+    # 不住，那要在 Pod spec 层把目录挂只读，且要重新部署才生效。
     memory_read_only: Mapped[bool] = mapped_column(
         Boolean, server_default="false", default=False, nullable=False,
     )

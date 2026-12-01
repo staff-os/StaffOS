@@ -1,7 +1,6 @@
 """MemoryConsolidation —— 记忆整理作业：产新版，不改源。
 
-对位 Managed Agents 的 **Dreams**（``docs/Claude-Managed-Agents调研与借鉴分析.md``
-§2.17）：输入一个记忆库 + 若干会话，输出一个**新的**记忆库，输入永不被修改。
+对位 Managed Agents 的 **Dreams**：输入一个记忆库 + 若干会话，输出一个**新的**记忆库，输入永不被修改。
 
 我们这边此前只有两种形态，都不是这个形状：
 

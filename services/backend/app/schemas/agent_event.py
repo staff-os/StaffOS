@@ -48,7 +48,7 @@ class StopReason(str, Enum):
 class RunTrigger(str, Enum):
     """这一轮是谁发起的。落库到 ``AgentRun.trigger``。
 
-    过去「一次用户消息一个 run」是隐含前提（见 docs/智能工作台-P0事件协议.md §0），
+    过去「一次用户消息一个 run」是隐含前提，
     结果定时任务、编排、以及引擎自己开的那种轮次在库里与用户提问长得一模一样。
 
     新增取值时同步改 ``services/workbench/src/lib/agent-events.ts``。

@@ -9,8 +9,6 @@
 - ``runtime`` / ``resources`` / ``mcp_servers``
                   ↔ ``workspace_template_collect`` 产出的 ``agent_specs``
 - ``resources.spec_key`` ↔ ``app/schemas/spec_preset.py`` 的 ``DEFAULT_SPEC_PRESETS`` key
-
-设计文档：``docs/智能体模板系统设计.md`` §4.2
 """
 
 from typing import Literal
@@ -170,7 +168,7 @@ class TemplateKnowledge(BaseModel):
 
 
 class TemplateSchedule(BaseModel):
-    """Spec 预留字段，P0 不下发（见 docs/智能体模板系统设计.md 的分期计划）。"""
+    """Spec 预留字段，暂不下发。"""
 
     name: str
     schedule_type: Literal["cron", "once"] = "cron"

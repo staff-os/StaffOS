@@ -165,7 +165,7 @@ class Settings(BaseSettings):
     # 不想要开箱即用体验（例如按需自建的私有化部署）可以整体关掉。
     BUILTIN_AGENTS_AUTO_DEPLOY: bool = True
     # 共享宿主的个数。9 个内置智能体跑在同一个 Python 进程里，per-agent 边际内存
-    # 实测在噪声内（见 docs/内置智能体开箱即用方案.md §7.2），所以默认 1 个就够；
+    # 实测在噪声内，所以默认 1 个就够；
     # 真出现资源或可用性压力（宿主挂了内置员工一起下线）时改成 2。
     BUILTIN_AGENTS_HOST_COUNT: int = 1
     # 宿主容器的规格档位，取值对应 /spec-presets 的 key（small / medium / large）。
@@ -174,8 +174,8 @@ class Settings(BaseSettings):
 
     # ── 共享宿主 ─────────────────────────────────────────
     # 用户自建的智能体默认也挂进共享宿主，而不是各自起一个容器：创建从分钟级
-    # （拉镜像 + 起容器 + 等就绪）降到秒级，N 个容器收敛成 1 个。方案与取舍见
-    # docs/统一宿主承载全部智能体方案.md。
+    # （拉镜像 + 起容器 + 等就绪）降到秒级，N 个容器收敛成 1 个。客居与独占的分支见
+    # docs/architecture/03-provisioning.md。
     #
     # 关掉它就回到「一个智能体一个容器」，**存量实例不受影响**——本开关只决定
     # 新建实例的默认载体。想单独给某个实例要独占容器，建实例时传 dedicated=true，
@@ -187,7 +187,7 @@ class Settings(BaseSettings):
     SHARED_HOST_DEFAULT_ATTACH: bool = True
 
     # 宿主容器由 docker-compose.yml 起，后端只**认领**它在 instances 表里的那一行，
-    # 不再自己 docker compose up（方案 §5）。容器归 compose、记录归后端，两边各管
+    # 不再自己 docker compose up。容器归 compose、记录归后端，两边各管
     # 一半，避免「容器在但记录没了」或反过来的孤儿状态。
     #
     # 认领不到（compose 里没这个服务、容器没起、或容器名被改过）会**回落成自己建**，

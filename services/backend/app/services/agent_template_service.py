@@ -8,7 +8,7 @@
 - ``apply_spec_to_instance``：部署流水线在实例就绪、技能装完、重启之后调用，
   写人设字段、人设 markdown、内置工具禁用集、MCP、知识库关联。
 
-Spec 定义见 ``app/schemas/agent_template_spec.py``，设计文档 ``docs/智能体模板系统设计.md``。
+Spec 定义见 ``app/schemas/agent_template_spec.py``。
 """
 
 from __future__ import annotations

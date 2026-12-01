@@ -1,7 +1,6 @@
 """Outcome grader —— 把「做完了没有」变成可判定的。
 
-对位 Managed Agents 的 outcome / rubric（见
-``docs/Claude-Managed-Agents调研与借鉴分析.md`` §2.8）。三个关键设计点在这里：
+对位 Managed Agents 的 outcome / rubric。三个关键设计点在这里：
 
 **独立上下文窗口**。grader 走 :mod:`app.services.llm_internal` 的一次性推理，
 不经隧道、不带会话历史 —— 它看不到主智能体是怎么想的，只看它交出来的东西。

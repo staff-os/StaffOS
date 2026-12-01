@@ -3,7 +3,6 @@
 平台内置的智能体模板（AgentTemplate Spec v1），启动时由 `app/startup/seed.py::seed_agent_templates`
 幂等写入 `instance_templates` 表，`author=platform`、`org_id=NULL`、`visibility=public`。
 
-设计文档：`docs/智能体模板系统设计.md`
 Spec 定义：`app/schemas/agent_template_spec.py`
 
 ## 目录约定

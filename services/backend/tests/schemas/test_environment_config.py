@@ -2,7 +2,7 @@
 
 这些用例钉的是**与 Managed Agents 对齐的语义**，不是实现细节：哪些输入必须被拒、
 哪些 allowed_hosts 真的会落进 NetworkPolicy、哪些只是声明。改动它们等于改动
-对外承诺，要连 ``docs/托管环境Environment对象.md`` 一起改。
+对外承诺，要连 ``app/schemas/environment.py`` 的说明一起改。
 """
 
 import pytest
