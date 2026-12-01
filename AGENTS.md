@@ -19,7 +19,6 @@ StaffOS/
 │   ├── channel-wecom-official/  # WeCom official plugin wrapper
 │   └── security-layer/         # Security layer plugin
 ├── bridges/
-│   ├── dataagent/                # DataAgent 桥接服务
 │   ├── hermes/                   # Hermes 桥接服务
 │   └── qwenpaw/                  # QwenPaw 桥接服务
 ├── artifacts/                    # 镜像构建 & 部署制品
@@ -49,9 +48,8 @@ StaffOS/
 - **后端**：FastAPI + SQLAlchemy + asyncpg，采用 Service Layer 模式
 - **运行环境（默认）**：系统默认通过 **docker compose** 运行，排查运行时问题优先用 `docker compose ps` / `docker compose logs <service>` / `docker compose exec <service> ...`，而非 kubectl。仅当明确部署在 K8s 集群时才用 kubectl
 - **K8s**：通过 kubectl 与 K8s 集群交互，目标节点架构 `linux/amd64`
-- **引擎源码**：判断引擎行为时读源码，不要拿 bridge 侧的透传代码反推能力（三个 bridge 都不碰消息文本）
+- **引擎源码**：判断引擎行为时读源码，不要拿 bridge 侧的透传代码反推能力（bridge 都不碰消息文本）
   - QwenPaw：使用自行取得的上游源码，不假定本机检出位置
-  - DataAgent：使用自行取得的上游源码，不假定本机检出位置
   - openclaw / hermes：**暂无本地副本**（`openclaw/src/` 这个路径在仓库里并不存在）
 
 ## 关键规则
