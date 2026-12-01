@@ -20,12 +20,12 @@
 
 | 改动内容 | 优先查看的文档 |
 | --- | --- |
-| API、路由、中间件、数据库模型 | [后端架构设计](../后端架构设计.md) |
-| 页面与交互流程 | [前端设计系统](../前端设计系统规范.md)、[工作台架构](../architecture/01-workbench.md) |
-| K8s 资源定义 | [计算后端部署](../Compute-Provider部署指南.md)、[实例交付架构](../architecture/03-provisioning.md) |
-| 部署与镜像构建 | [公开源码版部署](../public-setup.md)、[员工引擎镜像](../员工引擎镜像构建指南.md) |
-| 技术栈或整体架构 | [后端架构设计](../后端架构设计.md)、[架构导读](../architecture/README.md) |
-| 基础设施组件 | [后端架构设计](../后端架构设计.md)、[运行与维护架构](../architecture/07-operations.md) |
+| API、路由、中间件、数据库模型 | [后端架构设计](../design/backend-modules.md) |
+| 页面与交互流程 | [前端设计系统](../design/frontend-design-system.md)、[工作台架构](../architecture/01-workbench.md) |
+| K8s 资源定义 | [计算后端部署](../guides/compute-provider.md)、[实例交付架构](../architecture/03-provisioning.md) |
+| 部署与镜像构建 | [公开源码版部署](../guides/public-setup.md)、[员工引擎镜像](../员工引擎镜像构建指南.md) |
+| 技术栈或整体架构 | [后端架构设计](../design/backend-modules.md)、[架构导读](../architecture/README.md) |
+| 基础设施组件 | [后端架构设计](../design/backend-modules.md)、[运行与维护架构](../architecture/07-operations.md) |
 
 配置、启动方式和目录结构变动时，按影响范围同步 [根 README](../../README.md)、[后端 README](../../services/backend/README.md)、[工作台 README](../../services/workbench/README.md) 和[制品 README](../../artifacts/README.md)。
 

@@ -29,7 +29,7 @@ applyTo: "**"
 | Tier | 触发条件 | 审查要求 |
 |------|----------|----------|
 | Tier 3 | 认证鉴权（`app/core/security.py`、`deps.py`、`api_key_auth.py`、`app/api/auth.py`）、密钥与加密（`encrypt_sensitive`、kubeconfig）、计费与用量（`llm_keys`、模型网关）、发版部署（`deploy/`） | 逐行审查；D1–D5 全部判定；必须有维护者批准 |
-| Tier 2 | 数据模型与迁移（`app/models/`、`alembic/`）、对外 API（`app/api/external.py`，见 `docs/外部API设计.md`）、引擎 bridge 协议（`bridges/`、`plugins/`）、`docker-compose.yml`、`artifacts/` 镜像、K8s 资源定义 | D1–D5 全部判定 |
+| Tier 2 | 数据模型与迁移（`app/models/`、`alembic/`）、对外 API（`app/api/external.py`，见 `docs/design/external-api.md`）、引擎 bridge 协议（`bridges/`、`plugins/`）、`docker-compose.yml`、`artifacts/` 镜像、K8s 资源定义 | D1–D5 全部判定 |
 | Tier 1 | 一般业务逻辑（services、路由、前端页面） | 判定 D2、D3、D5；涉及权限的接口加判 D1 |
 | Tier 0 | 纯文档、注释、测试数据、样式微调 | 只看正确性与 D5 |
 
@@ -66,7 +66,7 @@ applyTo: "**"
 ### D4 影响面
 
 - D4.1 改动是否影响已部署环境的升级路径（`deploy/`、`docker-compose.yml`、环境变量、镜像标签），并在 PR 中说明了升级步骤？
-- D4.2 对外 API 是否保持向后兼容；不兼容时是否更新了 `docs/外部API设计.md` 并说明迁移方式？
+- D4.2 对外 API 是否保持向后兼容；不兼容时是否更新了 `docs/design/external-api.md` 并说明迁移方式？
 - D4.3 引擎 bridge / 插件协议的改动是否与对应引擎版本兼容（对照引擎升级 PR 中的集成面检查清单，或给出引擎源码依据）？
 - D4.4 配置项新增或改名是否同步了 `.env.example`、`docker-compose.yml` 与文档？
 
