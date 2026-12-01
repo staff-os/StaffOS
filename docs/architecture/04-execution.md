@@ -55,7 +55,6 @@
 | OpenClaw | [channel-staffos](../../plugins/channel-staffos/src/channel.ts) 和 [tunnel-client](../../plugins/channel-staffos/src/tunnel-client.ts) 连接平台；[入口](../../plugins/channel-staffos/index.ts) 注册插件能力 | 插件源码是平台侧证据，不是 OpenClaw 内核源码 |
 | Hermes | [plugin](../../bridges/hermes/src/hermes_staffos_bridge/plugin.py)、[hermes_channel](../../bridges/hermes/src/hermes_staffos_bridge/hermes_channel.py)、[client](../../bridges/hermes/src/hermes_staffos_bridge/client.py) 分开处理接入与通信 | [镜像构建](../../artifacts/hermes-image/Dockerfile) 安装 bridge；不能由此推定上游推理行为 |
 | QwenPaw | [main](../../bridges/qwenpaw/main.py) 提供插件入口，[channel](../../bridges/qwenpaw/channel.py) 对接 channel，[tunnel_client](../../bridges/qwenpaw/tunnel_client.py) 区分聊天、学习、审批等帧 | 同一宿主的 agent 仍有各自的连接身份；平台发出审批决定不等于已经验证引擎执行结果 |
-| DataAgent | [tunnelClient](../../bridges/dataagent/src/tunnelClient.ts) 对接平台，[eventMapper](../../bridges/dataagent/src/eventMapper.ts) 翻译事件，[backgroundTasks](../../bridges/dataagent/src/backgroundTasks.ts) 接后台任务 | 协议还支持 `chat.push.begin` 这类不是浏览器触发的新一轮；对应平台侧 [pushed_run_service](../../services/backend/app/services/pushed_run_service.py) |
 
 渠道插件解决的是“从哪里收消息、往哪里回消息”。[钉钉](../../plugins/channel-dingtalk/src/stream.ts) 使用 Stream 消息入口，发消息另有 [send](../../plugins/channel-dingtalk/src/send.ts)；[学习频道](../../plugins/channel-learning/src/channel.ts) 对接学习任务；[企业微信目录](../../plugins/channel-wecom-official/package.json) 在当前检出仅提供包描述。这些接入方式要与执行任务的引擎区分开。
 

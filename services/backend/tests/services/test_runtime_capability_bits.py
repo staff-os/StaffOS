@@ -289,7 +289,7 @@ async def test_an_engine_without_stored_sessions_clears_nothing():
 
 
 def test_the_clear_session_sweep_covers_every_registered_engine():
-    """那条查询原本硬编码四个引擎名，接第五个引擎时还得回来加一项。"""
+    """那条查询原本硬编码引擎名，接新引擎时还得回来加一项。"""
     import inspect
 
     from app.api import workspaces

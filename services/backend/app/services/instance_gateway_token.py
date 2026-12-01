@@ -2,7 +2,7 @@
 
 **这把 token 是什么**：平台自己签发的、实例级的 LLM 网关凭证。实例配置里写的
 一律是它，上游供应商密钥的真值由 ``services/llm-proxy`` 按 instance+provider 现查
-（``OrgLlmKey`` / ``UserLlmKey``），**从来不进实例**。四个引擎的 provider 配置都是
+（``OrgLlmKey`` / ``UserLlmKey``），**从来不进实例**。各引擎的 provider 配置都是
 这么写的，见 ``llm_config_service`` 里的 ``_build_*_provider_payload``。
 
 **为什么要能轮换**：一把长期有效、从不更换的 bearer，一旦泄漏（备份包、日志、

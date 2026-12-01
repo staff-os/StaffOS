@@ -332,7 +332,7 @@ Idempotency-Key: order-20260911-42
 
 ### 步骤 8：幂等键 ✓（2026-09-11）
 
-见 4.4。三段式与 DataAgent 应用中心同构：`reserve` 抢占位（唯一索引即锁）→
+见 4.4。三段式：`reserve` 抢占位（唯一索引即锁）→
 `bind_run` 把 `run_id` 记上 → `complete` 写回结果 / `release` 失败时软删释放。
 
 - 新表 `external_idempotency_keys`，迁移 `38dd5814999d`

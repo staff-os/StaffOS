@@ -7,9 +7,9 @@
 | 文档 | 内容 |
 |------|------|
 | [根 README](../README.md) | 用 Docker Compose 启动整套服务，部署前的安全与备份提示 |
-| [公开源码版部署说明](guides/public-setup.md) | 公开版不附带的镜像与数据，引擎镜像和 DataAgent 的配置要求 |
+| [公开源码版部署说明](guides/public-setup.md) | 公开版不附带的镜像与数据，引擎镜像的配置要求 |
 | [计算后端部署指南](guides/compute-provider.md) | 配置 Docker 或 K8s 集群作为实例运行环境，环境变量与排障 |
-| [引擎镜像构建](../artifacts/README.md) | 构建 OpenClaw、Hermes、QwenPaw、DataAgent 引擎镜像 |
+| [引擎镜像构建](../artifacts/README.md) | 构建 OpenClaw、Hermes、QwenPaw 引擎镜像 |
 | [发版与部署脚本](../deploy/README.md) | 平台组件的发版、部署与首次初始化 |
 
 ## 架构与代码导读

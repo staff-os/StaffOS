@@ -106,7 +106,7 @@ send -t staffos -to "agent:researcher" -m "请帮我查一下这个问题的背�
 
 ### `tools.allow` 到底是什么语义
 
-- **只有 OpenClaw 吃它。** Hermes / QwenPaw / DataAgent 的 `SkillInstallAdapter.allow_tools`
+- **只有 OpenClaw 吃它。** Hermes / QwenPaw 的 `SkillInstallAdapter.allow_tools`
   都只打一行日志就丢掉（`ignoring OpenClaw tool_allow entries`）。
 - **平台侧的工具启停开关是 `tools.deny`，不是 `allow`。**
   `OpenClawToolStateAdapter.write` 的语义是「把 deny 当完整禁用集写回，不在其中的一律恢复启用」，
