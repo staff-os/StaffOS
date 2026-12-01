@@ -180,14 +180,10 @@ def render_agent_path(tpl: str, agent_key: str | None) -> str:
 
 
 def _register_builtins() -> None:
-    from app.services.runtime.dataagent_skill_install_adapter import (
-        DataAgentSkillInstallAdapter,
-    )
     from app.services.runtime.hermes_skill_install_adapter import HermesSkillInstallAdapter
     from app.services.runtime.openclaw_skill_install_adapter import OpenClawSkillInstallAdapter
     from app.services.runtime.qwenpaw_skill_install_adapter import QwenPawSkillInstallAdapter
     from app.services.runtime.tool_state_adapter import (
-        DataAgentToolStateAdapter,
         OpenClawToolStateAdapter,
         QwenPawToolStateAdapter,
     )
@@ -200,7 +196,6 @@ def _register_builtins() -> None:
     )
     _hermes_skill_adapter = HermesSkillInstallAdapter()
     _qwenpaw_skill_adapter = QwenPawSkillInstallAdapter()
-    _dataagent_skill_adapter = DataAgentSkillInstallAdapter()
 
     RUNTIME_REGISTRY.register(RuntimeSpec(
         runtime_id="openclaw",
@@ -292,74 +287,6 @@ def _register_builtins() -> None:
         # ``.master_key`` 是引擎自己生成的，不属于「平台写进实例的密钥文件」，
         # 更不能排除：排掉它引擎就解不开自己以前加密过的东西了。
         secret_files=(".qwenpaw/.secret/providers/custom/*.json",),
-    ))
-    RUNTIME_REGISTRY.register(RuntimeSpec(
-        runtime_id="dataagent",
-        adapter=None,
-        skill_install_adapter=_dataagent_skill_adapter,
-        tool_state_adapter=DataAgentToolStateAdapter(),
-        description="DataAgent runtime -- TypeScript/Bun agent for enterprise data analysis.",
-        requires_companion=False,
-        display_name="DataAgent",
-        display_description="面向企业数据分析与业务研判的智能体运行时",
-        display_tags=("实验",),
-        display_powered_by="DataAgent",
-        default_avatar_url="/avatars/dataagent.svg",
-        # 上游默认端口，与 18789 / 8642 / 8088 无冲突，没有改的理由——改了还要同时
-        # 覆盖上游镜像里硬编码 3456 的 EXPOSE 与 HEALTHCHECK。
-        gateway_port=3456,
-        # /health 与 /health/ready 由 RuntimeHealthController 在鉴权中间件**之前**
-        # 处理（DataAgent src/server/index.ts），开了产品鉴权也照样免票。不要换成
-        # /api/status：它不在 PUBLIC_AUTH_ROUTES 里，会 401，探针会误判实例已死。
-        health_probe_path="/health",
-        readiness_probe_path="/health/ready",
-        # 冷启动最慢的一档：容器起来先抢数据目录的独占租约
-        # （instance-lease.json，30s stale 窗口内不等待、直接退出），再跑
-        # bootstrap 迁移，之后才 listen。重建时旧容器刚退出，新容器往往要连着
-        # 重启几轮才拿得到租约，60s 不够。
-        docker_ready_timeout_s=240,
-        order=3,
-        image_registry_key="image_registry_dataagent",
-        # 平台身份写在 adapters.json 的 staffos 节，与 IM adapter 同一份配置。
-        config_rel_path=".data-agent/adapters.json",
-        config_format="json",
-        channels_section_key="adapters",
-        field_naming="camelCase",
-        supports_channel_plugins=False,
-        inherits_org_providers=True,
-        # 上游目录由所选镜像决定，平台镜像覆盖为 /root/ 下——RemoteFS
-        # 的相对路径都以 /root/ 为根，详见 artifacts/dataagent-image/README.md。
-        data_dir_container_path="/root/.data-agent",
-        # 单实例独占数据目录（InstanceLeaseConflictError），没有 per-agent 工作区，
-        # 与 openclaw / hermes 一样数据根即工作区，模板不含 {agent} 占位符。
-        agent_workspace_rel_tpl=".data-agent",
-        # 用户级技能目录是 ${AGENT_CONFIG_DIR}/skills（DataAgent
-        # src/skills/loadSkillsDir.ts 的 getSkillDirCommands）。
-        skills_dir_rel_tpl=".data-agent/skills",
-        scripts_dir_rel=".data-agent/scripts",
-        # 当前版本是 Null Sandbox Runtime（src/utils/sandbox/sandbox-adapter.ts 的
-        # isSupportedPlatform 恒为 false），没有 user namespace 需求，容器不必放开
-        # 默认 seccomp。上游接上真实沙箱后端时要重新评估。
-        needs_userns_sandbox=False,
-        has_web_ui=True,
-        has_init_script=False,
-        available=True,
-        backup_dirs=(".data-agent",),
-        # provider 意图文件里就一份 apiKey 加几个模型名，没有别的运行状态，
-        # 整份排除不丢东西。与 llm_config_service.DATAAGENT_PROVIDER_INTENT_REL
-        # 是同一个路径，改一处就要改另一处。
-        secret_files=(".data-agent/staffos/provider.json",),
-        # 引擎的 ActiveTurnWatchdog（src/server/ws/activeTurnWatchdog.ts）默认 300s
-        # 没有新事件就判定本轮停滞，v1.4.8 判定后直接 sendInterrupt + stopSession，
-        # 前端收到 TURN_STALLED 报「运行失败」。而「有进度」只认 CLI 流回的消息，
-        # **工具执行期间一条都不产生**——TaskOutput 等后台任务、长时间的 Bash 一旦
-        # 超过 5 分钟就必被误杀。平台上的评测、批量分析这类任务这个时长很常见。
-        #
-        # 上游 develop 的 35d267fa（1.4.9）已把强杀改成只提示，但那笔提交没进
-        # master 也没打 tag，线上镜像仍是 1.4.8 的强杀版，先用超时值兜住。换到
-        # 含该提交的镜像后这条可以去掉。设 0 是彻底关掉看门狗，这里不取——真卡死
-        # 时还需要它兜底。
-        default_env=(("DATA_AGENT_TURN_STALL_TIMEOUT_MS", "3600000"),),
     ))
 
 

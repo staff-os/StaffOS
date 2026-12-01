@@ -31,7 +31,7 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
     # ── Feishu / 飞书 ────────────────────────────────────────
     "feishu": ChannelDefinition(
         label="Feishu / 飞书",
-        supported_runtimes=("openclaw", "hermes", "qwenpaw", "dataagent"),
+        supported_runtimes=("openclaw", "hermes", "qwenpaw"),
         order=35,
         fields=(
             FieldDef(
@@ -40,7 +40,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 runtime_key={
                     "openclaw": "appId",
                     "hermes": "extra.app_id", "qwenpaw": "app_id",
-                    "dataagent": "appId",
                 },
             ),
             FieldDef(
@@ -49,7 +48,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 runtime_key={
                     "openclaw": "appSecret",
                     "hermes": "extra.app_secret", "qwenpaw": "app_secret",
-                    "dataagent": "appSecret",
                 },
             ),
             FieldDef(
@@ -75,11 +73,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 required=False,
                 runtime_key={
                     "openclaw": "allowFrom", "qwenpaw": "allow_from",
-                    # DataAgent 的白名单是「谁能用这个机器人」。**空不等于放开**：
-                    # allowedUsers 与 pairedUsers 都空时一律拒绝，用户得先在 IM 里
-                    # 用配对码配对（adapters/common/pairing.ts 的 isPaired）。
-                    # 这与 openclaw / qwenpaw 那边「空即不限制」的语义相反。
-                    "dataagent": "allowedUsers",
                 },
             ),
             FieldDef(
@@ -125,7 +118,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 required=False, placeholder="可选，Webhook 模式下使用",
                 runtime_key={
                     "openclaw": "encryptKey", "qwenpaw": "encrypt_key",
-                    "dataagent": "encryptKey",
                 },
             ),
             FieldDef(
@@ -134,15 +126,7 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 runtime_key={
                     "openclaw": "verificationToken",
                     "qwenpaw": "verification_token",
-                    "dataagent": "verificationToken",
                 },
-            ),
-            FieldDef(
-                key="streamingCard", label="Streaming Card（流式卡片）", type="boolean",
-                required=False, default=False,
-                # DataAgent 独有：开了之后回复以飞书卡片逐步刷新，而不是等整段
-                # 生成完再发一条（adapters/feishu/streaming-card.ts）。
-                runtime_key={"dataagent": "streamingCard"},
             ),
         ),
     ),
@@ -236,7 +220,7 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
     # ── DingTalk / 钉钉 ─────────────────────────────────────
     "dingtalk": ChannelDefinition(
         label="DingTalk / 钉钉",
-        supported_runtimes=("openclaw", "hermes", "qwenpaw", "dataagent"),
+        supported_runtimes=("openclaw", "hermes", "qwenpaw"),
         order=36,
         fields=(
             FieldDef(
@@ -245,7 +229,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 runtime_key={
                     "openclaw": "clientId",
                     "hermes": "extra.client_id", "qwenpaw": "client_id",
-                    "dataagent": "clientId",
                 },
             ),
             FieldDef(
@@ -254,7 +237,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 runtime_key={
                     "openclaw": "clientSecret",
                     "hermes": "extra.client_secret", "qwenpaw": "client_secret",
-                    "dataagent": "clientSecret",
                 },
             ),
             FieldDef(
@@ -277,8 +259,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                 required=False,
                 runtime_key={
                     "qwenpaw": "allow_from",
-                    # 同飞书：DataAgent 侧空不等于放开，见 feishu.allowFrom 的说明。
-                    "dataagent": "allowedUsers",
                 },
             ),
             FieldDef(
@@ -309,20 +289,6 @@ UNIFIED_CHANNEL_REGISTRY: dict[str, ChannelDefinition] = {
                     {"value": "card", "label": "Card（交互卡片）"},
                 ),
                 runtime_key={"openclaw": "messageType"},
-            ),
-            FieldDef(
-                key="permissionCardTemplateId", label="Permission Card Template ID（审批卡模板）",
-                type="string", required=False,
-                placeholder="可选，不填则审批以纯文本发出",
-                # DataAgent 独有：工具审批在钉钉里以交互卡片发出，需要预先在钉钉
-                # 后台建一个卡片模板（adapters/dingtalk/index.ts）。
-                runtime_key={"dataagent": "permissionCardTemplateId"},
-            ),
-            FieldDef(
-                key="endpoint", label="Endpoint（接入点）", type="string", required=False,
-                default="https://api.dingtalk.com",
-                placeholder="https://api.dingtalk.com",
-                runtime_key={"dataagent": "endpoint"},
             ),
         ),
     ),

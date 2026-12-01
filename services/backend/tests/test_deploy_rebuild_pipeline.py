@@ -328,9 +328,17 @@ async def test_docker_ready_timeout_destroys_only_first_deploy(
     marked = AsyncMock()
     monkeypatch.setattr(deploy_service, "_mark_deploy_failed", marked)
 
+    # 窗口值必须来自 runtime：用一个声明了 240s 的替身引擎验证。
+    from app.services.runtime.registries.runtime_registry import RUNTIME_REGISTRY, spec_of
+
+    slow = dataclasses.replace(
+        spec_of("openclaw"), runtime_id="stub-slow-start", docker_ready_timeout_s=240,
+    )
+    monkeypatch.setitem(RUNTIME_REGISTRY._runtimes, "stub-slow-start", slow)
+
     ctx = dataclasses.replace(
         _ctx(compute_provider="docker", action=DeployAction(action)),
-        runtime="dataagent",
+        runtime="stub-slow-start",
         env_vars={"DOCKER_IMAGE": "img:v1", "DOCKER_HOST_PORT": "13151"},
     )
     await deploy_service._execute_via_compute_provider(ctx)
@@ -339,9 +347,7 @@ async def test_docker_ready_timeout_destroys_only_first_deploy(
     assert "240s" in marked.await_args.args[1]
 
 
-# DataAgent 冷启动要抢租约、跑迁移，60s 的老窗口不够；窗口值必须来自 runtime。
-def test_dataagent_ready_timeout_is_longer_than_default() -> None:
+def test_ready_timeout_defaults_to_60s() -> None:
     from app.services.runtime.registries.runtime_registry import RUNTIME_REGISTRY
 
-    assert RUNTIME_REGISTRY.get("dataagent").docker_ready_timeout_s == 240
     assert RUNTIME_REGISTRY.get("openclaw").docker_ready_timeout_s == 60

@@ -79,7 +79,7 @@ async def _boom(*_a, **_kw):
     raise AssertionError("不该走到这条分支")
 
 
-RUNTIMES = ("openclaw", "hermes", "qwenpaw", "dataagent")
+RUNTIMES = ("openclaw", "hermes", "qwenpaw")
 
 
 # ── 同步 ──────────────────────────────────────────────────────────
@@ -88,7 +88,6 @@ _SYNC_FNS = {
     "openclaw": "sync_openclaw_llm_config",
     "hermes": "sync_hermes_llm_config",
     "qwenpaw": "sync_qwenpaw_llm_config",
-    "dataagent": "sync_dataagent_llm_config",
 }
 
 
@@ -174,16 +173,6 @@ async def test_purge_qwenpaw_removes_what_the_manifest_lists(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_purge_dataagent_removes_the_intent_file(monkeypatch):
-    """平台写的只有明文意图文件，删掉它就切断了 bridge 下次启动的凭证来源。"""
-    fs = _mount(monkeypatch, FakeFS())
-
-    await svc.purge_inherited_llm_credentials(_instance("dataagent"), _Db())
-
-    assert fs.removed == [svc.DATAAGENT_PROVIDER_INTENT_REL]
-
-
-@pytest.mark.asyncio
 async def test_purge_on_an_unknown_runtime_touches_nothing(monkeypatch):
     fs = _mount(monkeypatch, FakeFS())
 
@@ -252,16 +241,6 @@ async def test_writing_delegates_and_asks_for_a_restart(monkeypatch, writing, ru
 
     assert [c[0] for c in writing] == [runtime]
     assert writing[0][1]["restart_runtime_after_write"] is True
-
-
-@pytest.mark.asyncio
-async def test_writing_dataagent_writes_no_file_here(monkeypatch, writing):
-    """DataAgent 的凭证意图由 sync_dataagent_llm_config 单独写，这条路不碰它。"""
-    fs = _mount(monkeypatch, FakeFS())
-
-    ok = await svc.write_instance_llm_configs(_instance("dataagent"), _Db(), [_cfg()], "u1")
-
-    assert ok is True and writing == [] and fs.files == {}
 
 
 @pytest.mark.asyncio
@@ -348,7 +327,7 @@ async def test_a_runtime_without_a_recovery_flow_says_so(monkeypatch):
     monkeypatch.setattr(svc, "_get_k8s_client", _k8s)
 
     got = await svc.restart_runtime(
-        _instance("dataagent", llm_config_pending=True), _Db(),
+        _instance("codex", llm_config_pending=True), _Db(),
     )
 
     assert got["status"] == "error"

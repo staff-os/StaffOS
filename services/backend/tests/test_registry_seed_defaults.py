@@ -134,7 +134,7 @@ async def test_seed_engine_versions_adds_builtin_defaults_for_empty_catalog():
         assert seeded.image_tag == expected["image_tag"]
         assert seeded.status == "published"
         assert seeded.is_default is True
-    assert {s.runtime for s in session.added} == {"dataagent", "hermes", "qwenpaw"}
+    assert {s.runtime for s in session.added} == {"hermes", "qwenpaw"}
     assert session.commit_count == 1
 
 

@@ -46,9 +46,9 @@ def _config(**over) -> InstanceComputeConfig:
         name="agent-1",
         slug="agent-1",
         namespace="ns-1",
-        image_version="v1.4.8",
-        runtime="dataagent",
-        env_vars={"DOCKER_HOST_PORT": "3456"},
+        image_version="v2.0.1",
+        runtime="qwenpaw",
+        env_vars={"DOCKER_HOST_PORT": "8088"},
         **over,
     )
 

@@ -54,7 +54,7 @@ async def test_info_carries_enforcement_packages_and_ref_count():
 
 @pytest.mark.asyncio
 async def test_self_hosted_info_has_no_packages_section():
-    env = _env({"type": "self_hosted", "runtime": "dataagent"})
+    env = _env({"type": "self_hosted", "runtime": "qwenpaw"})
     info = await es.to_info(env, _FakeDb())
     assert info.packages_manifest == []
     assert info.networking_enforcement is not None

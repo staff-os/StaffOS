@@ -37,14 +37,13 @@ logger = logging.getLogger(__name__)
 
 # 会在模型请求头里带 `x-staffos-session-key` 的引擎。
 #
-# dataagent 由派生镜像的构建期补丁注入（`artifacts/dataagent-image/`），
-# 上游仓库不动。名单外的引擎走推断归位 ——
+# 目前内置引擎都没有接入，名单为空。名单外的引擎走推断归位 ——
 # 拿 instance_id 加轮次时间区间反推，精度边界见 `Attribution`。
 #
 # 这张名单只影响**会话级**的「是否精确归位」提示。单次调用的归属仍按有没有真的
-# 收到会话键逐条判定：跑着补丁之前旧镜像的实例，调用照样落 inferred，
+# 收到会话键逐条判定：引擎在名单里但没带会话键的调用照样落 inferred，
 # 不会因为引擎在名单里就被说成精确。
-SESSION_TRACE_ENGINES: frozenset[str] = frozenset({"dataagent"})
+SESSION_TRACE_ENGINES: frozenset[str] = frozenset()
 
 
 class Attribution:
@@ -365,8 +364,8 @@ async def _load_attributed_calls(
 
     两条路径，精确优先：
 
-    1. **精确** —— 引擎带回了会话键，一一对应。dataagent 走这条（见
-       ``SESSION_TRACE_ENGINES``）；没接入的引擎、以及跑旧镜像的实例落第 2 条。
+    1. **精确** —— 引擎带回了会话键，一一对应（接入的引擎见
+       ``SESSION_TRACE_ENGINES``）；没接入的引擎落第 2 条。
     2. **推断** —— 拿 ``instance_id`` 加轮次的时间区间反推。同一实例同时只服务
        一路对话时这是准的；服务多路时谁都可能是它，标成 ambiguous 而不是
        挑一个看起来确定的答案。

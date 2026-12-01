@@ -11,6 +11,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from app.models.instance import Instance
 from app.services import backup_service as bs
 
 # ── exclude 的 tar 语义 ───────────────────────────────────
@@ -25,14 +26,14 @@ from app.services import backup_service as bs
     (".openclaw/a/b.pyc", "*.pyc", True),
     (".openclaw/a/b.py", "*.pyc", False),
     # 含 `/` 的 pattern 对整个成员名匹配，`*` 可以跨 `/`。
-    (".data-agent/staffos/provider.json",
+    (".engine/staffos/provider.json",
      "*/staffos/provider.json", True),
     ("./staffos/provider.json", "*/staffos/provider.json", True),
     # 同名目录在别处不该被带走。
-    (".data-agent/skills/staffos/provider.json.bak",
+    (".engine/skills/staffos/provider.json.bak",
      "*/staffos/provider.json", False),
     # 以前的子串匹配会把这个也排除掉（"staffos" 是子串）。
-    (".data-agent/skills/staffos_blackboard.md",
+    (".engine/skills/staffos_blackboard.md",
      "*/staffos/provider.json", False),
 ])
 def test_tar_excluded_follows_tar_rules(name, pattern, excluded):
@@ -41,8 +42,8 @@ def test_tar_excluded_follows_tar_rules(name, pattern, excluded):
 
 def test_tar_excluded_needs_only_one_pattern_to_hit():
     patterns = ("node_modules", "*/staffos/provider.json")
-    assert bs._tar_excluded(".data-agent/staffos/provider.json", patterns)
-    assert not bs._tar_excluded(".data-agent/agents/main.json", patterns)
+    assert bs._tar_excluded(".engine/staffos/provider.json", patterns)
+    assert not bs._tar_excluded(".engine/agents/main.json", patterns)
 
 
 # ── 密钥文件的排除 pattern ────────────────────────────────
@@ -50,27 +51,14 @@ def test_tar_excluded_needs_only_one_pattern_to_hit():
 def test_secret_excludes_cover_both_backup_scopes():
     """整容器备份带数据目录前缀，单 agent 备份 `-C` 进去后成员名以 `./` 开头。"""
     (pattern,) = bs._secret_file_excludes(
-        (".data-agent/staffos/provider.json",),
+        (".engine/staffos/provider.json",),
     )
-    assert bs._tar_excluded(".data-agent/staffos/provider.json", (pattern,))
+    assert bs._tar_excluded(".engine/staffos/provider.json", (pattern,))
     assert bs._tar_excluded("./staffos/provider.json", (pattern,))
 
 
 def test_secret_exclude_keeps_bare_filename_as_is():
     assert bs._secret_file_excludes(("secrets.json",)) == ("secrets.json",)
-
-
-def test_dataagent_backup_config_excludes_the_provider_intent():
-    dirs, excludes = bs._get_runtime_backup_config("dataagent")
-
-    assert dirs == (".data-agent",)
-    assert bs._tar_excluded(
-        ".data-agent/staffos/provider.json", excludes,
-    )
-    # 通用排除项还在。
-    assert bs._tar_excluded(".data-agent/x/node_modules/p.js", excludes)
-    # 别的配置照常进包 —— 排除的是密钥文件，不是整个平台目录。
-    assert not bs._tar_excluded(".data-agent/adapters.json", excludes)
 
 
 def test_qwenpaw_backup_config_excludes_provider_credentials():
@@ -163,7 +151,7 @@ async def test_resync_rewrites_secret_files_without_restarting(monkeypatch):
     )
 
     await bs._resync_secret_files(
-        SimpleNamespace(runtime="dataagent", name="inst-1"), db=None,
+        Instance(runtime="qwenpaw", name="inst-1"), db=None,
     )
 
     # 恢复流程后面还有一次统一重启，这里再重启一遍纯属浪费。
@@ -195,5 +183,5 @@ async def test_resync_failure_does_not_abort_the_restore(monkeypatch):
     )
 
     await bs._resync_secret_files(
-        SimpleNamespace(runtime="dataagent", name="inst-1"), db=None,
+        Instance(runtime="qwenpaw", name="inst-1"), db=None,
     )

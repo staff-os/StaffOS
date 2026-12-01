@@ -56,16 +56,6 @@ QWENPAW_MANAGED_MANIFEST_REL = f"{QWENPAW_PROVIDERS_ROOT_REL}/.staffos_managed.j
 # 后端不执行 compose，写死一个名字比让它去猜部署方的文件更诚实。
 _COMPOSE_SHARED_HOST_SERVICE = "shared-host"
 
-# DataAgent 的 provider 凭证走加密存储（staffos/provider-credentials），平台从数据
-# 卷直接写 provider 文件是拿不进去的——其余三个引擎那套「后端写配置文件」在这里
-# 走不通。改为平台只写一份明文意图，由容器内的 bridge 调引擎自己的 /api/providers
-# 落地并激活，凭证仍由引擎加密保管。契约见 bridges/dataagent/src/provisioner.ts。
-DATAAGENT_PROVIDER_INTENT_REL = ".data-agent/staffos/provider.json"
-# 平台托管的那条 provider 的显示名。DataAgent 的 provider id 由服务端生成、外部
-# 指定不了（CreateProviderSchema 无 id 字段），bridge 只能靠这个名字认领已有记录
-# 走更新。与 bridges/dataagent/src/provisioner.ts 的 MANAGED_PROVIDER_NAME 必须一致。
-DATAAGENT_MANAGED_PROVIDER_NAME = "StaffOS 平台模型"
-
 BUILTIN_PROVIDERS = {"openai", "anthropic", "gemini", "openrouter", "aliyun-bailian", "deepseek"}
 
 PROVIDER_API_TYPE: dict[str, str] = {
@@ -298,13 +288,12 @@ async def _resolve_effective_llm_configs(
     **口径：组织级为准。** 管理端「模型」页（``system_llm_keys``）是凭据与模型白名单
     的唯一来源，智能体不再各存一份 —— 智能体级模型配置入口已下线。存量
     ``InstanceProviderConfig`` 里 ``key_source='org'`` 的行不再参与下发，否则会出现
-    「用户在向导里勾了 A，实际下发的却是自动预置的 B」这类错配（DataAgent 侧的表现
-    是每轮对话都报「选中的模型不存在」）。
+    「用户在向导里勾了 A，实际下发的却是自动预置的 B」这类错配。
 
     唯一保留的实例级配置是 ``key_source='personal'`` 的行：codex 的 Key 是本地 CLI 的
     哨兵值，凭据不在组织侧，丢掉它这类实例会一个可用 provider 都没有。
 
-    四个引擎的 sync 共用这一份口径，任何一处单独改都会让引擎之间选出不同的供应商。
+    各引擎的 sync 共用这一份口径，任何一处单独改都会让引擎之间选出不同的供应商。
     """
     from types import SimpleNamespace
 
@@ -335,8 +324,7 @@ async def _resolve_effective_llm_configs(
             selected_models=None,
             base_url=None,
             api_type=None,
-            # 默认项必须带上：_build_providers_config 的 move-to-front 排序与
-            # _build_dataagent_provider_intent 的「只取一个」都靠它择优。
+            # 默认项必须带上：_build_providers_config 的 move-to-front 排序靠它择优。
             is_default=bool(org_key.is_default),
         ))
     return configs, org_keys
@@ -1367,17 +1355,6 @@ async def _purge_qwenpaw_credentials(instance: Instance, db: AsyncSession) -> No
         )
 
 
-async def _purge_dataagent_credentials(instance: Instance, db: AsyncSession) -> None:
-    # 平台写的只有明文意图文件，删掉它就切断了 bridge 下次启动的凭证来源。
-    # 引擎自己那份加密 provider 记录是克隆恢复带过来的，无法从卷外解密改写；
-    # bridge 会在下次同步时按同名 provider 覆盖它（认领逻辑见 provisioner.ts）。
-    async with remote_fs(instance, db) as fs:
-        await fs.remove(DATAAGENT_PROVIDER_INTENT_REL)
-    logger.info(
-        "已清除遗留 provider 意图: instance=%s runtime=dataagent", instance.name,
-    )
-
-
 async def sync_runtime_llm_config(
     instance: Instance,
     db: AsyncSession,
@@ -1501,190 +1478,6 @@ async def qwenpaw_llm_config_present(instance: Instance, db: AsyncSession) -> bo
             instance.name, e,
         )
         return True
-
-
-def _api_type_to_dataagent_api_format(api_type: str | None) -> str:
-    """provider 的 api_type → DataAgent 的 apiFormat。
-
-    DataAgent 只认两种（``server/types/provider.ts`` 的 ApiFormatSchema）：
-    ``messages_compatible`` 走 Anthropic 的 /v1/messages，其余一律
-    ``openai_chat`` 走 /v1/chat/completions。给了枚举外的值 zod 会整条 400，
-    provider 同步会静默失败，所以这里必须收敛。
-    """
-    normalized = (api_type or "").strip().lower()
-    return "messages_compatible" if normalized == "anthropic-messages" else "openai_chat"
-
-
-def _dataagent_provider_endpoint(
-    cfg,
-    *,
-    proxy_url: str,
-    compute_provider: str | None,
-) -> tuple[str, str]:
-    """一个 provider 配置 → DataAgent 要的 ``(baseUrl, apiFormat)``。
-
-    active 那条与 catalog 里的每一条都走这里，两边口径不会漂。
-    """
-    api_type = getattr(cfg, "api_type", None) or PROVIDER_API_TYPE.get(cfg.provider)
-    # org key 与个人 Key 一律经 LLM Proxy 转发，使调用量被记录（区分 key_source）。
-    skip_v1 = api_type in ("anthropic-messages", "google-generative-ai")
-    base_url = f"{proxy_url}/{cfg.provider}" if skip_v1 else f"{proxy_url}/{cfg.provider}/v1"
-    if compute_provider == "docker":
-        base_url = _docker_rewrite_proxy_url(base_url)
-    return base_url.rstrip("/"), _api_type_to_dataagent_api_format(api_type)
-
-
-def _dataagent_models_of(cfg, org_keys: dict[str, OrgModelProvider]) -> list[dict]:
-    """一个 provider 配置下可用的模型清单（组织默认排首位）。"""
-    return (
-        normalize_selected_models(cfg.provider, cfg.selected_models)
-        or _org_allowed_models_as_selected(cfg, org_keys)
-        or []
-    )
-
-
-def _build_dataagent_provider_intent(
-    configs: list,
-    *,
-    wp_api_key: str,
-    org_keys: dict[str, OrgModelProvider],
-    use_external_proxy: bool,
-    compute_provider: str | None = None,
-) -> dict | None:
-    """构造 DataAgent 的 provider 意图。
-
-    与 qwenpaw/hermes 不同，**DataAgent 同时只有一个 active provider**
-    （``providers.json`` 的 activeId），没有"多 provider 并存、按模型选路"的概念。
-    因此顶层只描述默认那一个 —— 排序口径与 ``_build_qwenpaw_provider_payload``
-    一致（is_default 优先），保证两个引擎在同一份配置下选出同一个供应商。
-
-    ``catalog`` 是**会话级换模型**的依据：DataAgent 的 session API 不收模型参数，
-    而不同供应商的 baseUrl / apiFormat 各不相同，bridge 光有一个模型名换不出来。
-    所以平台把「模型名 → 端点」的全表一起写下去，bridge 按名字查表，为该模型单独落
-    一条 provider 记录，再走 WS ``set_runtime_config`` 按会话生效
-    （``provisioner.ts::resolveSessionRuntime``），不激活、也不必重启容器。
-    """
-    proxy_url = _resolve_proxy_url(use_external_proxy=use_external_proxy)
-    assert proxy_url, "LLM_PROXY_URL must be set (checked at startup)"
-
-    ordered = sorted(configs, key=lambda c: 0 if getattr(c, "is_default", False) else 1)
-
-    catalog: list[dict] = []
-    seen_models: set[str] = set()
-    for cfg in ordered:
-        base_url, api_format = _dataagent_provider_endpoint(
-            cfg, proxy_url=proxy_url, compute_provider=compute_provider,
-        )
-        for model in _dataagent_models_of(cfg, org_keys):
-            model_id = str(model.get("id") or "").strip()
-            if not model_id or model_id in seen_models:
-                continue
-            seen_models.add(model_id)
-            catalog.append({
-                "model": model_id,
-                "provider": cfg.provider,
-                "baseUrl": base_url,
-                "apiFormat": api_format,
-                "presetId": "custom",
-            })
-
-    for cfg in ordered:
-        models = _dataagent_models_of(cfg, org_keys)
-        model_id = models[0]["id"] if models else ""
-        if not model_id:
-            # 没有可用模型的 provider 落到 DataAgent 会因 ModelMappingSchema 的
-            # "Main model is required" 被拒；跳过它去看下一个候选。
-            continue
-        base_url, api_format = _dataagent_provider_endpoint(
-            cfg, proxy_url=proxy_url, compute_provider=compute_provider,
-        )
-
-        return {
-            # 这个名字是**跨语言契约**：bridge 靠它在 DataAgent 的 provider 列表里
-            # 认领上次同步建的那条记录走更新（provider id 由引擎生成、平台指定不了）。
-            # 改这里必须同步改 bridges/dataagent/src/provisioner.ts 的
-            # MANAGED_PROVIDER_NAME，否则每次同步都会新建一条。
-            "name": DATAAGENT_MANAGED_PROVIDER_NAME,
-            "presetId": "custom",
-            "baseUrl": base_url,
-            "apiKey": wp_api_key,
-            "apiFormat": api_format,
-            # balanced 与 main/fast/powerful 一样是引擎 ModelMappingSchema 的必填项，
-            # 少一个字段整条请求会被 zod 打回 400，provider 同步静默失败。
-            "models": {
-                "main": model_id,
-                "fast": model_id,
-                "balanced": model_id,
-                "powerful": model_id,
-            },
-            "catalog": catalog,
-        }
-    return None
-
-
-async def sync_dataagent_llm_config(
-    instance: Instance,
-    db: AsyncSession,
-    *,
-    restart_runtime_after_write: bool = True,
-) -> None:
-    """把平台的 LLM 配置写成 DataAgent 的 provider 意图文件。
-
-    落地由容器内的 bridge 完成（它在启动时读这个文件、调 /api/providers），
-    所以这里写完必须重启容器才生效——凭证加密存储决定了平台没有别的通路。
-
-    意图里还带一份 ``catalog``（组织级全部可用模型），供 bridge 在会话切模型时按名字
-    找到对应的 baseUrl / apiFormat 就地热切，不必重走「重写文件 + 重启容器」。
-    """
-    configs, org_keys = await _resolve_effective_llm_configs(instance, db)
-
-    if not configs:
-        logger.info("实例 %s 无 LLM 配置，跳过写入", instance.name)
-        return
-
-    cluster_result = await db.execute(
-        select(Cluster).where(Cluster.id == instance.cluster_id, not_deleted(Cluster))
-    )
-    cluster = cluster_result.scalar_one_or_none()
-
-    intent = _build_dataagent_provider_intent(
-        configs,
-        wp_api_key=instance_gateway_token.gateway_token(instance),
-        org_keys=org_keys,
-        use_external_proxy=bool(cluster and cluster.proxy_endpoint),
-        compute_provider=instance.compute_provider,
-    )
-    if intent is None:
-        raise AppException(
-            code=50001,
-            message="DataAgent 未生成任何可用的 Provider 配置，请检查模型选择",
-            status_code=500,
-        )
-
-    async with remote_fs(instance, db) as fs:
-        # 0600：这份文件里带着上游的 apiKey。它同时登记在
-        # RuntimeSpec.secret_files 里，因而不进备份包——两件事配套，只做一件
-        # 都留着口子（权限收紧了但备份带走明文，或者备份干净了但同容器里谁都能读）。
-        await fs.write_text(
-            DATAAGENT_PROVIDER_INTENT_REL,
-            json.dumps(intent, indent=2, ensure_ascii=False),
-            mode=0o600,
-        )
-
-    if restart_runtime_after_write:
-        if getattr(instance, "llm_config_pending", False):
-            instance.llm_config_pending = False
-            await db.flush()
-        adapter = get_config_adapter("dataagent")
-        try:
-            await adapter.restart(instance, db)
-        except Exception as e:
-            logger.warning("DataAgent LLM 配置写入后重启失败: %s", e, exc_info=True)
-
-    logger.info(
-        "已写入 DataAgent LLM 配置: instance=%s model=%s",
-        instance.name, intent["models"]["main"],
-    )
 
 
 async def resync_working_plan_instances() -> None:
