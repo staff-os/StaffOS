@@ -3,7 +3,7 @@
 DataAgent的平台镜像：在**上游业务镜像之上薄薄叠一层** StaffOS
 bridge 与平台接入配置。
 
-先配置所需的上游镜像与补丁目标路径，见[公开源码版部署说明](../../docs/public-setup.md)。
+先配置所需的上游镜像与补丁目标路径，见[公开源码版部署说明](../../docs/guides/public-setup.md)。
 
 ```bash
 ./artifacts/build.sh dataagent --version 1.4.8

@@ -93,7 +93,7 @@ services:
     restart: unless-stopped
 
   # 共享宿主：平台内置与用户自建的智能体全部客居在这一个容器里，不再一个智能体
-  # 一个容器（docs/public-setup.md）。它是必要服务，所以归 compose
+  # 一个容器（docs/guides/public-setup.md）。它是必要服务，所以归 compose
   # 管；instances 表里对应的那一行归后端管——后端启动时**认领**它，不再自己去
   # docker compose up。两边各管一半，就不会出现「容器在但记录没了」的孤儿状态。
   #

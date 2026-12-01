@@ -34,7 +34,7 @@ StaffOS/
 
 - 改后端前阅读[后端规则](services/backend/AGENTS.md)，改工作台前阅读[工作台规则](services/workbench/AGENTS.md)。
 - 规划功能、写设计文档或排查问题时，阅读[开发流程](docs/engineering/development-workflow.md)。使用 Figma 时，按该文档的调用间隔执行。
-- 创建分支、提交或处理社区 PR 前，阅读 [Git 与社区贡献规范](docs/engineering/git-conventions.md)。代码审查使用[审查标准](.github/instructions/code-review.instructions.md)，验证范围参照[测试策略](docs/测试策略.md)。
+- 创建分支、提交或处理社区 PR 前，阅读 [Git 与社区贡献规范](docs/engineering/git-conventions.md)。代码审查使用[审查标准](.github/instructions/code-review.instructions.md)，验证范围参照[测试策略](docs/engineering/testing.md)。
 - 排查运行环境或改动实例基础设施前，阅读[运行与部署规范](docs/engineering/operations.md)。发版、部署、转生产或初始化时，阅读[发版与部署技能](.agents/skills/release-deploy/SKILL.md)。
 
 ## i18n 国际化

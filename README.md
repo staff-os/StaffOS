@@ -9,7 +9,7 @@ StaffOS is a web workbench for managing AI agents. Configure agent instances, in
 Use a host capable of running Linux/AMD64 containers. The stack has five services: `workbench` (web UI), `staffos-backend` (management API), `postgres` (state), `llm-proxy` (model requests) and `shared-host` (agent runtime).
 
 1. Copy `.env.example` to `.env`. Set `POSTGRES_PASSWORD` and update the password in `DATABASE_URL` to match. Set independent `JWT_SECRET`, `ENCRYPTION_KEY` and `LLM_PROXY_PLATFORM_KEY` values. Compose supplies the same platform key to the backend and proxy. Never commit `.env`.
-2. Set `SHARED_HOST_IMAGE` to a compatible runtime image available locally or in a registry you can access. The sample name does not guarantee a public image. See [image and storage setup](docs/public-setup.md).
+2. Set `SHARED_HOST_IMAGE` to a compatible runtime image available locally or in a registry you can access. The sample name does not guarantee a public image. See [image and storage setup](docs/guides/public-setup.md).
 3. From the repository root, validate the configuration and start the stack:
 
 ```sh

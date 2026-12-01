@@ -9,7 +9,7 @@ StaffOS 是管理 AI 智能体的 Web 工作台。你可以在网页上配置实
 准备一台能运行 Linux/AMD64 容器的 Docker 主机。默认启动五个服务：`workbench` 提供网页，`staffos-backend` 管理实例，`postgres` 保存数据，`llm-proxy` 转发模型请求，`shared-host` 运行智能体。
 
 1. 将 `.env.example` 复制为 `.env`。设置 `POSTGRES_PASSWORD`，并同步修改 `DATABASE_URL` 中的密码。为 `JWT_SECRET`、`ENCRYPTION_KEY` 和 `LLM_PROXY_PLATFORM_KEY` 分别生成新值。Compose 会把同一平台密钥传给后端和代理，不要提交 `.env`。
-2. 将 `SHARED_HOST_IMAGE` 设为本机已有或有权拉取的兼容镜像。示例名称不代表镜像已公开发布，具体要求见[镜像与数据目录说明](docs/public-setup.md)。
+2. 将 `SHARED_HOST_IMAGE` 设为本机已有或有权拉取的兼容镜像。示例名称不代表镜像已公开发布，具体要求见[镜像与数据目录说明](docs/guides/public-setup.md)。
 3. 在仓库根目录校验配置，然后构建并启动服务：
 
 ```sh

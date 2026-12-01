@@ -41,7 +41,7 @@
 
 ## 测试
 
-- 详见 `docs/测试策略.md`
+- 详见 `docs/engineering/testing.md`
 - 新测试优先连真实测试库、用真实对象；Mock 只放在外部系统边界，并写明理由（`no-new-test-mock`，豁免写法 `# guard-ignore: no-new-test-mock -- boundary: <原因>`）
 - 新测试文件按 `app/` 的目录结构放到 `tests/` 对应子目录（仅审查）
 
