@@ -49,8 +49,7 @@ class LlmUsageLog(Base):
     response_body: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # ── 审计追踪 ────────────────────────────────────────────────
-    # 发起这次调用的平台会话键。引擎在请求头 `x-staffos-session-key` 里带回来
-    # （dataagent 由派生镜像的构建期补丁注入，见 artifacts/dataagent-image/）。
+    # 发起这次调用的平台会话键。引擎在请求头 `x-staffos-session-key` 里带回来。
     #
     # 存的是 **session_key 原值**而不是会话 id：这个键有两种形态 —— 单聊直接就是
     # `workbench_sessions.id`，调度链路则是 `dispatch-<session_id>`（见
@@ -61,7 +60,7 @@ class LlmUsageLog(Base):
     # 而 hermes 这类改不动的引擎是**不支持**会话级追踪 —— 后者在审计页要显式说明，
     # 不能让它看起来像「这个会话没调过模型」。
     session_key: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
-    # 引擎给每次请求打的唯一指纹（`trace-id` 头，DataAgent 侧是 randomUUID）。
+    # 引擎给每次请求打的唯一指纹（`trace-id` 头）。
     # 用于和引擎自己的 trace 文件对账，平台不解释它的含义。
     engine_trace_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
 

@@ -1,7 +1,6 @@
 """外部 API 的幂等键：同一个键只真的跑一轮，之后回放。
 
-三段式，与 DataAgent 应用中心的 ``reserveIdempotency / bindIdempotencyRun /
-releaseIdempotency`` 同构：
+三段式：
 
 1. :func:`reserve` —— 抢占位。唯一索引就是那把锁：插入成功就是本次调用拿到了这个
    键；撞了唯一约束说明有人先到，按对方的状态回放或拒绝。

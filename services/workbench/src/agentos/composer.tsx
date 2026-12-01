@@ -60,7 +60,7 @@ export interface ComposerProps {
   /**
    * 模型只读：按钮变成不可点的芯片，只显示当前模型。
    *
-   * 会话级换模型要引擎支持按轮次切换，目前只有 dataagent 做到了；openclaw 走的是
+   * 会话级换模型要引擎支持按轮次切换，目前内置引擎都没有这条通路：openclaw 走的是
    * 本地 Gateway 的 `openclaw/main` 别名，qwenpaw / hermes 的模型在启动写配置时就
    * 定死了。对这些引擎照常给下拉，用户点了没反应 —— 不如直接讲清楚。
    */
@@ -97,8 +97,7 @@ export interface ComposerProps {
 }
 
 /**
- * 思考强度的四档，取值与引擎的 `VALID_EFFORT_LEVELS` 对齐
- * （dataagent 1.4.9 的 `src/server/ws/handler.ts`）。
+ * 思考强度的四档，引擎经会话级运行配置读取。
  *
  * 空串那一档是「不指定」——清掉之后由引擎自己决定，与没设过是同一个状态。
  */

@@ -197,8 +197,8 @@ def _tar_excluded(member_name: str, patterns: tuple[str, ...]) -> bool:
 def _secret_file_excludes(secret_files: tuple[str, ...]) -> tuple[str, ...]:
     """把密钥文件路径转成两条备份路径都认的 exclude pattern。
 
-    登记的路径以 ``/root/`` 为根（``.data-agent/staffos/provider.json``），
-    而 tar 里的成员名分两种：整容器备份是 ``.data-agent/staffos/...``，
+    登记的路径以 ``/root/`` 为根（如 ``.engine/staffos/provider.json``），
+    而 tar 里的成员名分两种：整容器备份是 ``.engine/staffos/...``，
     单 agent 备份 ``-C`` 进了工作区、成员名成了 ``./staffos/...``。前面加个 ``*``
     两种都能盖住（tar 默认 ``--wildcards-match-slash``，``*`` 可以跨 ``/``）。
     """

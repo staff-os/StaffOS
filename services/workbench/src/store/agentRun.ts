@@ -215,7 +215,7 @@ export function applyEvent(run: AgentRun, ev: AgentEvent): void {
         c.latency_ms = ev.latency_ms
         c.finished_at = ev.ts
         // 进度是在途状态。留着的话 toolCallLabel 会一直显示最后一条进度文案
-        // 而不是耗时——dataagent 的父工具卡片上尤其明显，末尾停在
+        // 而不是耗时——带子智能体进度的父工具卡片上尤其明显，末尾停在
         // 「子智能体 X 完成」。
         c.progress_message = undefined
         c.progress_percent = null
