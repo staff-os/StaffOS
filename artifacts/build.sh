@@ -14,7 +14,6 @@
 #   ./build.sh openclaw                               # 自动检测最新 OpenClaw
 #   ./build.sh hermes                                 # 使用 Hermes 官方 release tag
 #   ./build.sh qwenpaw                                # 自动检测 PyPI 最新 2.x（含 beta）
-#   ./build.sh dataagent --version 1.4.8              # 派生上游 data-agent 业务镜像
 #   ./build.sh openclaw --with-security --base-tag v2026.3.13
 set -e
 
@@ -59,26 +58,19 @@ def key(v):
 cands = sorted((key(v), v) for v in data['releases'] if key(v) and key(v) >= (2, 0, 0, 0, 0, 0))
 print(cands[-1][1] if cands else '')"
       ;;
-    dataagent)
-      # DataAgent 是内部仓库，没有公开的版本索引可查——版本必须显式指定，
-      # 与上游 harbor 里 data-agent:<version>-<arch> 的 tag 对齐。
-      echo ""
-      ;;
   esac
 }
 
 ENGINE="$1"; shift || true
 if [ -z "${ENGINE}" ]; then
   log_error "用法: ./build.sh <engine> [--version <ver>] [--build-only] [--skip-verify] [--platform <amd64|arm64>]"
-  log_info "可用引擎: openclaw, hermes, qwenpaw, dataagent, all"
+  log_info "可用引擎: openclaw, hermes, qwenpaw, all"
   exit 1
 fi
 
 # ── all 模式: 依次构建所有引擎 ────────────────────────
 if [ "${ENGINE}" = "all" ]; then
   FAILED=0
-  # dataagent 不在 all 里：它没有公开版本索引，--version 必须显式给，
-  # 混进批量构建只会每次都在这一步失败。
   for e in openclaw hermes qwenpaw; do
     echo ""
     log_info "==============================="
@@ -129,9 +121,6 @@ else
     DETECTED=$(detect_latest_version "${ENGINE}")
     if [ -z "${DETECTED}" ]; then
       log_error "无法自动检测 ${ENGINE} 最新版本，请手动指定 --version"
-      if [ "${ENGINE}" = "dataagent" ]; then
-        log_info "DataAgent 版本对齐上游 harbor 的 data-agent:<version>-<arch> tag，如 --version 1.4.8"
-      fi
       exit 1
     fi
     VERSION="${DETECTED#v}"
@@ -174,18 +163,6 @@ else
       -f "${ENGINE_DIR}/Dockerfile" \
       --build-arg "${ENGINE_UPPER}_VERSION=${BUILD_ARG_VERSION}" \
       --build-arg IMAGE_VERSION="${IMAGE_TAG}"
-  elif [ "${ENGINE}" = "dataagent" ]; then
-    # 构建上下文为仓库根目录：Dockerfile 需 COPY bridges/dataagent/ 和 artifacts/dataagent-image/
-    DATAAGENT_CONTEXT_DIR="${SCRIPT_DIR}/.."
-    # 上游业务镜像的 tag 带架构后缀（data-agent:1.4.8-amd64），派生时要对齐
-    DATAAGENT_ARCH="${TARGET_PLATFORM#linux/}"
-    docker_build "${DATAAGENT_CONTEXT_DIR}" "${REGISTRY}:${IMAGE_TAG}" "${TARGET_PLATFORM}" \
-      -f "${ENGINE_DIR}/Dockerfile" \
-      --build-arg "${ENGINE_UPPER}_VERSION=${BUILD_ARG_VERSION}" \
-      --build-arg DATAAGENT_IMAGE_REPOSITORY="${DATAAGENT_IMAGE_REPOSITORY:?set DATAAGENT_IMAGE_REPOSITORY}" \
-      --build-arg DATAAGENT_HEADER_SOURCE="${DATAAGENT_HEADER_SOURCE:?set DATAAGENT_HEADER_SOURCE}" \
-      --build-arg DATAAGENT_ARCH="${DATAAGENT_ARCH}" \
-      --build-arg IMAGE_VERSION="${IMAGE_TAG}"
   else
     docker_build "${ENGINE_DIR}" "${REGISTRY}:${IMAGE_TAG}" "${TARGET_PLATFORM}" \
       --build-arg "${ENGINE_UPPER}_VERSION=${BUILD_ARG_VERSION}" \
@@ -214,24 +191,6 @@ if [ "${SKIP_VERIFY}" = false ] && [ "${WITH_SECURITY}" = false ]; then
       echo "  Node: $(docker run --rm --platform ${TARGET_PLATFORM} "${REGISTRY}:${IMAGE_TAG}" node --version 2>/dev/null || echo '(缺失)')"
       echo "  技能依赖: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'python3 -c "import reportlab,pypdf,matplotlib,pandas,openpyxl,yaml,markitdown,docx" && node -e "require(\"playwright\");require(\"pptxgenjs\")"' >/dev/null 2>&1 && echo 'python + npm 依赖 ok' || echo '(依赖缺失)')"
       echo "  Chromium: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'test -d /opt/ms-playwright' >/dev/null 2>&1 && echo '已预装' || echo '(缺失)')"
-      ;;
-    dataagent)
-      # 容器内的绝对路径不能出现在 argv 的开头：Git Bash 的 MSYS 会把它改写成
-      # C:/Program Files/Git/... ，在 Windows 上验出一堆假的「缺失」。放进 sh -c 的
-      # 字符串里，并且让该字符串以 exec / test 之类的词开头，别以斜杠开头。
-      echo "  Bun: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'exec /opt/dataagent/tools/bun/bin/bun --version' 2>/dev/null || echo '(缺失)')"
-      echo "  Bridge: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'test -f /app/adapters/staffos/index.ts' >/dev/null 2>&1 && echo 'bridge ok' || echo '(bridge 缺失)')"
-      echo "  adapters/common: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'test -f /app/adapters/common/ws-bridge.ts' >/dev/null 2>&1 && echo '可解析' || echo '(路径已变，bridge 起不来)')"
-      echo "  IM adapter: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'test -f /app/adapters/feishu/index.ts && test -f /app/adapters/dingtalk/index.ts' >/dev/null 2>&1 && echo '飞书 + 钉钉 ok' || echo '(缺失，渠道配了也不会上线)')"
-      # 渠道拉起的判断全在这个脚本里，配错一个字段的症状是「渠道静默不上线」，
-      # 那种失败要到实机才看得见。构建期就用一份构造的配置验一遍：启用且凭证齐的
-      # 要列出来，凭证缺一半的不能列。
-      echo "  渠道拉起判断: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'mkdir -p /tmp/c && printf "%s" "{\"feishu\":{\"enabled\":true,\"appId\":\"a\",\"appSecret\":\"b\"},\"dingtalk\":{\"enabled\":true,\"clientId\":\"c\"}}" > /tmp/c/adapters.json && test "$(AGENT_CONFIG_DIR=/tmp/c node /opt/staffos/list-enabled-adapters.js 2>/dev/null)" = feishu' >/dev/null 2>&1 && echo 'ok' || echo '(判断有误，渠道会漏起或错起)')"
-      # 托管级策略的软链：ln -s 到一个已存在的目录会静默建到目录**里面**去，
-      # 那种错的症状是「平台策略永远不生效」，实机上很难看出来。直接跑一遍
-      # entrypoint 的那段逻辑，再验软链确实指向数据目录。
-      echo "  托管策略软链: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'mkdir -p /etc/dataagent/managed-settings.d && exec bash /opt/staffos/docker-entrypoint.sh readlink -f /etc/dataagent/managed-settings.d' 2>/dev/null | tail -1 | grep -q "data-agent/staffos/managed-settings.d$" && echo 'ok' || echo '(软链没建对，平台策略不会生效)')"
-      echo "  版本标记: $(docker run --rm --platform ${TARGET_PLATFORM} --entrypoint sh "${REGISTRY}:${IMAGE_TAG}" -c 'cat /opt/staffos/.dataagent-version' 2>/dev/null || echo '(缺失)')"
       ;;
   esac
 fi

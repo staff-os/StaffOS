@@ -2,7 +2,7 @@
 
 本目录构建 AI 员工实例运行的**引擎镜像**，并保存实例子域名路由所需的 Ingress 清单。
 
-引擎镜像不从本仓库源码构建引擎本体：先从上游包管理器或上游镜像取得发布版本，再叠加 StaffOS 的 bridge、插件和启动脚本。平台自身的组件镜像（backend、workbench、llm-proxy）由 [deploy/](../deploy/README.md) 构建和部署，两者互不依赖：
+引擎镜像不从本仓库源码构建引擎本体：先从上游包管理器或 release 取得发布版本，再叠加 StaffOS 的 bridge、插件和启动脚本。平台自身的组件镜像（backend、workbench、llm-proxy）由 [deploy/](../deploy/README.md) 构建和部署，两者互不依赖：
 
 | 入口 | 产物 |
 |------|------|
@@ -20,7 +20,6 @@ artifacts/
 ├── openclaw-image/          # OpenClaw：Dockerfile、安全层、entrypoint、Init Container、配置模板、版本检测
 ├── hermes-image/            # Hermes：官方 release 构建 + tunnel bridge
 ├── qwenpaw-image/           # QwenPaw：PyPI 安装 + staffos 目录插件，见其 README
-├── dataagent-image/         # DataAgent：在上游业务镜像上叠加 bridge，见其 README
 └── ingress-controller/      # Nginx Ingress Controller 清单与 TLS Secret 模板，见其 README
 ```
 
@@ -31,9 +30,6 @@ artifacts/
 | OpenClaw | `node:22-bookworm-slim` + npm `openclaw` | npm 最新稳定版（`YYYY.M.DD`） | 本文「OpenClaw 镜像」一节 |
 | Hermes | `python:3.12-slim` + GitHub `NousResearch/hermes-agent` release | 最新 release tag | `hermes-image/Dockerfile` |
 | QwenPaw | `python:3.12-slim` + PyPI `qwenpaw` | PyPI 最新 2.x（正式版发布前含 beta） | [qwenpaw-image/README.md](qwenpaw-image/README.md) |
-| DataAgent | 获授权的上游 data-agent 业务镜像 | 无公开版本索引，必须显式 `--version` | [dataagent-image/README.md](dataagent-image/README.md) |
-
-DataAgent 是可选集成，上游镜像与补丁路径的配置见[公开源码版部署说明](../docs/guides/public-setup.md)。
 
 ## 构建
 
@@ -41,16 +37,15 @@ DataAgent 是可选集成，上游镜像与补丁路径的配置见[公开源码
 
 ```bash
 cd artifacts
-./build.sh all                                  # openclaw、hermes、qwenpaw 构建并推送（不含 dataagent）
+./build.sh all                                  # openclaw、hermes、qwenpaw 构建并推送
 ./build.sh openclaw --version 2026.3.13         # 指定版本
 ./build.sh qwenpaw --build-only --skip-verify   # 仅构建，跳过验证
-./build.sh dataagent --version 1.4.8            # DataAgent 必须指定版本
 ```
 
 | 参数 | 说明 |
 |------|------|
-| `<engine>` | `openclaw` / `hermes` / `qwenpaw` / `dataagent` / `all` |
-| `--version <ver>` | 指定上游版本，省略时自动检测（dataagent 除外） |
+| `<engine>` | `openclaw` / `hermes` / `qwenpaw` / `all` |
+| `--version <ver>` | 指定上游版本，省略时自动检测 |
 | `--build-only` | 仅构建，不推送 |
 | `--skip-verify` | 跳过构建后的容器验证 |
 | `--platform <amd64\|arm64>` | 目标架构，默认 `amd64`（目标集群架构） |
@@ -75,7 +70,7 @@ cd artifacts
 ### 版本检测
 
 - 手动检查 OpenClaw：`openclaw-image/check-update.sh`，加 `--update` 时同时改写 Dockerfile 中的版本号。
-- 定时检查：`.github/workflows/check-runtime-updates.yml` 每天 UTC 08:00 检查 OpenClaw 与 QwenPaw，发现新版本时创建 `chore/{engine}-{version}` PR。合并后仍需手动执行 `build.sh` 构建推送。Hermes 与 DataAgent 没有定时检查。
+- 定时检查：`.github/workflows/check-runtime-updates.yml` 每天 UTC 08:00 检查 OpenClaw 与 QwenPaw，发现新版本时创建 `chore/{engine}-{version}` PR。合并后仍需手动执行 `build.sh` 构建推送。Hermes 没有定时检查。
 
 ## OpenClaw 镜像
 
@@ -143,7 +138,7 @@ docker exec <instance-container> wc -l /opt/qwenpaw/plugins-src/staffos/tools.py
 wc -l bridges/qwenpaw/tools.py
 ```
 
-改完 bridge 后需重建并重新部署对应的引擎镜像。DataAgent 的做法见 [dataagent-image/README.md](dataagent-image/README.md) 的「bridge 改动必须重建镜像」。
+改完 bridge 后需重建并重新部署对应的引擎镜像。
 
 ## Nginx Ingress Controller
 

@@ -6,7 +6,6 @@
 
 | 子目录 | 引擎 | 形态 | 说明 |
 |--------|------|------|------|
-| `dataagent/` | DataAgent | TypeScript（Bun）IM Adapter，包名 `dataagent-staffos-bridge` | 事件映射、审批、用量与优雅退出，见其 README |
 | `hermes/` | Hermes | Python 包，CLI 入口 `hermes-staffos-bridge`（`pyproject.toml` 定义） | 随 Hermes 镜像安装 |
 | `qwenpaw/` | QwenPaw | QwenPaw 目录插件，注册 `staffos` channel | 见其 README |
 
