@@ -1,6 +1,16 @@
-# AgentOS-CC — 前端设计系统规范
+# 工作台设计系统
 
-> 本文档描述前端的完整视觉与交互规范。**任何新页面/组件必须严格遵循本文件的 token、组件契约与代码约定**，以保证风格完全一致。
+> 本文描述工作台 AgentOS 界面（`services/workbench/src/agentos/`）的视觉与交互规范。新页面和组件按本文的 token、组件契约与过程可视化模式实现。代码写法、i18n 与图标规则以[工作台规则](../../services/workbench/AGENTS.md)为准，两者冲突时以工作台规则为准。
+
+界面移植自设计原型 AgentOS-CC，原型文件与工作台代码的对应关系：
+
+| 内容 | 工作台代码 |
+|---|---|
+| 设计 token、全局样式、动画 | `services/workbench/src/agentos/tokens.css`（作用域 `.agentos-root`） |
+| 共享基元（`Btn`、`Avatar`、`Badge`、`Modal`、`Popover`、`MenuItem`） | `services/workbench/src/agentos/primitives.tsx` |
+| 线性图标集 | `services/workbench/src/agentos/icons.tsx` |
+| 根组件、主色注入 | `services/workbench/src/agentos/AgentOSApp.tsx` |
+| 会话视图与过程可视化 | `services/workbench/src/agentos/chat.tsx` |
 
 ---
 
@@ -17,7 +27,7 @@
 
 ---
 
-## 1. 设计 Token（`:root`，定义于 `index.html`）
+## 1. 设计 Token（定义于 `agentos/tokens.css`）
 
 ### 1.1 墨色阶（文字与图标）
 
@@ -50,10 +60,10 @@
 
 | Token | 值 | 用途 |
 |---|---|---|
-| `--accent` | `#D77757` （赤陶橙） | primary 按钮、团队图标块、品牌标记 |
+| `--accent` | `#2f5d50`（墨绿） | primary 按钮、团队图标块、品牌标记 |
 | `--accent-ink` | `#ffffff` | 主色上的文字 |
 
-**规则**：`--accent` 由 JS 运行时覆写（见 §7），组件内**必须写 `var(--accent)`**，不可硬编码色值。主色**只出现在**：primary 按钮、品牌 Mark、团队 22px 图标块。禁止用于文字色、边框强调、图表。
+**规则**：`--accent` 由根组件运行时注入（见 §7），组件内**必须写 `var(--accent)`**，不可硬编码色值。主色**只出现在**：primary 按钮、品牌 Mark、团队 22px 图标块。禁止用于文字色、边框强调、图表。
 
 ### 1.4 功能状态色（仅状态，不作装饰）
 
@@ -196,7 +206,7 @@ body (overflow:hidden, #root height:100vh)
 
 ## 4. 组件契约
 
-所有共享基元挂载在 `window.UI`（定义于 `components.jsx`），图标在 `window.Icon`，数据在 `window.NCB`。
+共享基元定义在 `agentos/primitives.tsx`，按需 `import`。
 
 ### 4.1 `Btn({ variant, size, onClick, title, style })`
 
@@ -363,22 +373,11 @@ background: `linear-gradient(90deg, var(--ok) ${pct}%, var(--line-2) ${pct}%)`
 
 ---
 
-## 6. 图标系统（`icons.jsx`）
+## 6. 图标
 
-统一封装：
-```jsx
-const Ico = ({ size = 18, sw = 1.6, fill = "none", children, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor"
-    strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" style={style}>{children}</svg>
-);
-```
+AgentOS 界面的线性图标集在 `agentos/icons.tsx`，从原型移植：`24×24` viewBox、`strokeWidth 1.6`、`currentColor` 描边。常用尺寸：13（微）/ 14–15（折叠行、meta）/ 17–19（菜单、卡片）/ 20（关闭）。不在业务组件内联 `<svg>`。
 
-**规则**
-- 线性、`24×24` viewBox、`strokeWidth 1.6`（头像内 1.7、品牌 2.4）、`currentColor` 描边。
-- 常用尺寸：13（微）/ 14–15（折叠行、meta）/ 17–19（菜单、卡片）/ 20（关闭）。
-- 通过 `window.Icon.名称` 访问；组件内先取 `const Ix = window.Icon;`，动态图标写 `Ix[name] || Ix.Agent` 兜底。
-- 已有：`Plus NewMsg Agent Skill Channel Team Chevron Close Check Clock File Doc Folder Globe Terminal Server Code Shield Sparkle Bolt Mail Task User Headset Model Plugin UserPlus Stop Fingerprint Sliders Book Refresh Upload Box Brain Pin Trash`。
-- **新增图标必须加进 `icons.jsx` 的 `Icon` 对象**，不允许在业务组件内内联 `<svg>`。
+新增图标按工作台规则使用 `lucide-react`，图标字段类型用 `LucideIcon`。
 
 **图标块（图标 + 底色容器）三种规格**
 | 尺寸 | 圆角 | 配色 |
@@ -389,24 +388,9 @@ const Ico = ({ size = 18, sw = 1.6, fill = "none", children, style }) => (
 
 ---
 
-## 7. 主题运行时覆写（Tweaks）
+## 7. 主题注入
 
-`app.jsx` 中的 tweak 值通过 CSS 变量注入，**新组件必须使用变量才能响应主题**：
-
-```js
-useEffect(() => {
-  const r = document.documentElement;
-  r.style.setProperty("--accent", t.accent);
-  r.style.setProperty("--rail", t.railTint ? "#fbfbfa" : "#ffffff");
-  document.body.style.fontSize = (15 * t.fontScale) + "px";
-}, [t.accent, t.fontScale, t.railTint]);
-```
-
-默认值：
-```json
-{ "accent": "#D77757", "chatLayout": "drawer", "fontScale": 1, "railTint": true }
-```
-主色可选：`#D77757` `#1d2433` `#2f5d50` `#5b4a3f` `#111827`。
+原型的 Tweaks 面板没有移植。`AgentOSApp.tsx` 把主色固定为 `#2f5d50`，通过 CSS 变量 `--accent` 注入根节点；会话右侧栏默认 `drawer` 形态。`tokens.css` 中的 `--accent` 只是兜底值。组件颜色一律写 `var(--token)`，才能跟随注入值。
 
 ---
 
@@ -427,70 +411,29 @@ useEffect(() => {
 
 ---
 
-## 9. 代码约定（严格遵守）
+## 9. 代码约定
 
-### 9.1 技术栈与加载
+TypeScript 写法、数据访问、i18n 与本地检查见[工作台规则](../../services/workbench/AGENTS.md)。以下是 AgentOS 界面特有的样式约定。
 
-React 18.3.1 UMD + Babel standalone，**必须用固定版本与 integrity 哈希**（见 `index.html`）。脚本按依赖顺序加载：
+### 9.1 样式写法
 
-```
-tweaks-panel.jsx → icons.jsx → data.jsx → components.jsx
-→ composer.jsx → chat.jsx → views.jsx → agentedit.jsx → app.jsx
-```
-
-### 9.2 跨文件共享（关键）
-
-每个 `<script type="text/babel">` **作用域独立**，共享必须挂 `window`：
-
-```js
-// 文件末尾
-window.UI    = { Mark, Logo, Avatar, Badge, Btn, Popover, MenuItem, Modal, Rail };
-window.Icon  = { ... };
-window.NCB   = { AGENTS, SKILLS, MODELS, TEAMS, CONversations, MESSAGES, agentById };
-window.Views = Object.assign(window.Views || {}, { ... });  // 多文件追加用 Object.assign
-```
-消费方在文件顶部解构并**加前缀防冲突**：
-```js
-const { Avatar: AEAvatar, Btn: AEBtn, Modal: AEModal } = window.UI;
-const Ix = window.Icon;   // 组件内部取
-```
-
-### 9.3 样式写法
-
-- **一律内联 `style={{}}` 对象**，不用 className（除 `.mono` / `.ncb-fade` / `.ncb-pop`）。
-- 共享样式常量必须**带组件前缀命名**：`aeInput`、`aeCodeBlock`、`aeRowBtn`。
-  **严禁 `const styles = {...}`** —— 全局命名冲突会直接让页面崩掉。
+- AgentOS 组件沿用原型的内联 `style={{}}` 写法，全局类名只用 `.mono` / `.ncb-fade` / `.ncb-pop`。
+- 共享样式常量带组件前缀命名，如 `aeInput`、`aeCodeBlock`、`aeRowBtn`。
 - 颜色**只写 `var(--token)`**，不硬编码（例外：头像配色表、`#fff`、`#c0392b` 必填星号）。
 - hover 用 `onMouseEnter/onMouseLeave` 直接改 `e.currentTarget.style.background`，并在 handler 里判断 `if (!active)`。
 
-### 9.4 文件组织
-
-单文件 **不超过 ~500 行**，超出就拆分并在 `index.html` 追加 script 标签。现有分工：
-
-| 文件 | 职责 |
-|---|---|
-| `index.html` | token、全局样式、字体、动画、脚本加载 |
-| `icons.jsx` | 全部线性图标 → `window.Icon` |
-| `data.jsx` | mock 数据 → `window.NCB` |
-| `components.jsx` | 基元 + 左侧栏 → `window.UI` |
-| `composer.jsx` | 输入区 |
-| `chat.jsx` | 会话视图 + 过程可视化 + 右侧栏 → `window.Chat` |
-| `views.jsx` | 列表页（智能体/插件/团队/渠道）+ 弹窗 → `window.Views` |
-| `agentedit.jsx` | 智能体编辑面板（5 个 tab） |
-| `app.jsx` | 根组件：状态、路由、tweaks |
-
-### 9.5 HTML/JSX 规范
+### 9.2 JSX 规范
 
 - 非 void 元素显式闭合，属性用双引号。
 - 兄弟组（按钮组、chip 组、卡片网格）**必须用 flex/grid + `gap`**，不靠 margin 或空白字符间距。
 - 列表渲染必须给稳定 `key`。
 - `<a>` 与 `a:hover` 颜色需显式定义（用 `--ink-900` / `--accent`），避免浏览器默认蓝。
 
-### 9.6 文案规范
+### 9.3 文案规范
 
-- 界面语言中文；技术标识（工具名、文件名、参数、模型 ID）保留英文并用 `mono`。
-- 按钮用动词短语：`新建会话`、`添加成员`、`进入协作`、`换一批`、`上传自定义图片`。
-- 状态文案用「已」前缀：`已思考 8s`、`已调用 1 个技能`、`已探索 2 个数据源`、`过程已完成`。
+- 用户可见文案走 i18n 词条，中英文同时添加；技术标识（工具名、文件名、参数、模型 ID）保留英文并用 `mono`。
+- 中文按钮用动词短语：`新建会话`、`添加成员`、`进入协作`、`换一批`、`上传自定义图片`。
+- 中文状态文案用「已」前缀：`已思考 8s`、`已调用 1 个技能`、`已探索 2 个数据源`、`过程已完成`。
 - 空状态与占位符给具体示例，不写「请输入…」这类空话。
 - **不使用 emoji。**
 
@@ -498,14 +441,14 @@ const Ix = window.Icon;   // 组件内部取
 
 ## 10. 新页面检查清单
 
-- [ ] 只用 `:root` 里已有的 token；新增颜色先加 token
+- [ ] 只用 `tokens.css` 里已有的 token；新增颜色先加 token
 - [ ] 字号在 §2.1 阶梯内，正文 ≥13px
 - [ ] 卡片用 `1px --line-2` 边框而非阴影；阴影只给浮层
 - [ ] 每个含文字的 flex 子项有 `minWidth: 0`，固定项有 `flex: "none"`
 - [ ] 弹层支持 Esc + 点外部关闭
 - [ ] hover / active 两态齐备，`transition` 时长符合 §8
-- [ ] 样式常量带组件前缀，无 `const styles`
-- [ ] 共享组件挂 `window.*`，消费处解构时加前缀
-- [ ] 新图标已加入 `icons.jsx`，未内联 `<svg>`
+- [ ] 样式常量带组件前缀
+- [ ] 用户可见文案已加中英文词条
+- [ ] 新增图标用 `lucide-react`，未内联 `<svg>`
 - [ ] 数据类文字（ID/时间/token/参数）加了 `className="mono"`
 - [ ] 无 emoji、无渐变背景、无高饱和色块
