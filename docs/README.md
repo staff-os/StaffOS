@@ -5,7 +5,6 @@
 - [Compute-Provider部署指南](guides/compute-provider.md)
 - [前端设计系统规范](design/frontend-design-system.md)
 - [后端架构设计](design/backend-modules.md)
-- [员工引擎镜像构建指南](员工引擎镜像构建指南.md)
 - [外部API设计](design/external-api.md)
 - [工作台工具审批交互](design/tool-approval.md)
 - [工具权限策略](design/tool-permission-policy.md)
