@@ -320,7 +320,7 @@ export default function AgentOSApp() {
     ? assistantId
     : view === 'new' ? newAgent || null : activeInstanceId
   const agentSkills = useAgentEnabledSkills(composerAgentId)
-  // 换模型要引擎支持按轮次切换，目前只有 dataagent 有这条通路。
+  // 换模型要引擎支持按轮次切换，见 useModelSwitchable。
   const modelSwitchable = useModelSwitchable(composerAgentId)
   const effort = useWorkbenchStore(effectiveEffort)
 

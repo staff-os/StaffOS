@@ -32,7 +32,7 @@ interface PermissionsData {
     note: string
     /** 平台侧 approval-channel 有没有加载。 */
     platform_chain?: boolean
-    /** 策略有没有下发给引擎自己执行（dataagent）。 */
+    /** 策略有没有下发给引擎自己执行。 */
     engine?: boolean
   }
 }

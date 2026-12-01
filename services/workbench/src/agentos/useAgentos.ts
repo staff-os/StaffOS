@@ -276,13 +276,11 @@ export function useComposerModels(): ModelOption[] {
 /**
  * 支持「按会话切模型」的工作引擎。
  *
- * 只有 dataagent 做得到：它的 bridge 会在发消息前按会话下发本轮指定的模型
- * （`provisioner.ts::resolveSessionRuntime` + `runtimeConfig.ts`，不动引擎全局的
- * active provider）。openclaw 走的是本地 Gateway 的
- * `openclaw/main` 别名，qwenpaw / hermes 的模型在启动写配置时就定死了 —— 给它们摆一个
- * 能点的下拉，用户点了不会有任何变化。
+ * 需要引擎的 bridge 在发消息前按会话下发本轮指定的模型。目前内置引擎都做不到：
+ * openclaw 走的是本地 Gateway 的 `openclaw/main` 别名，qwenpaw / hermes 的模型在
+ * 启动写配置时就定死了 —— 给它们摆一个能点的下拉，用户点了不会有任何变化。
  */
-const MODEL_SWITCHABLE_RUNTIMES = new Set(['dataagent'])
+const MODEL_SWITCHABLE_RUNTIMES = new Set<string>()
 
 /** 该员工的模型能否按会话切换；解析不到实例时按不能切处理（保守）。 */
 export function useModelSwitchable(instanceId: string | null): boolean {

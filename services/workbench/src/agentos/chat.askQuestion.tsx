@@ -4,12 +4,11 @@
 // 只是因为它同样要阻塞等人回应；把它渲染成仅此一次 / 始终允许 / 拒绝三个按钮，
 // 用户根本没有回答问题的入口——「始终允许」对一个提问更是无从谈起。
 //
-// 表单提交 = 放行 + 把作答交回引擎：答案随 `updatedInput` 回到 CLI 的工具结果里
-// （链路见 bridges/dataagent/src/approvalResponse.ts）。
+// 表单提交 = 放行 + 把作答交回引擎：答案随审批决定的 `answers` 经隧道回到 bridge，
+// 由 bridge 交给引擎的工具结果。
 //
-// 入参归一逻辑对齐 DataAgent 桌面端 `desktop/src/components/chat/AskUserQuestion.tsx`
-// 的 parseInput / normalizeQuestion —— 同一个工具的入参可能是几种形状，两端要认得
-// 一样多，否则平台这边会把桌面端能渲染的问题判成「没有问题」。跨仓无法 import，照抄。
+// 同一个工具的入参可能是几种形状，parseInput / normalizeQuestion 都要认得，
+// 否则会把能渲染的问题判成「没有问题」。
 
 import { useMemo, useState } from 'react'
 import { Icon } from './icons'

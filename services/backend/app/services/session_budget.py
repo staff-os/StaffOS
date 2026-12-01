@@ -224,15 +224,13 @@ async def instance_tokens_since(
 class InTurnBudgetGuard:
     """轮内预算门禁：一轮 agent 执行跑到一半时，拦住已经烧超的 run。
 
-    **信号来自平台自己的 LLM 网关，不是引擎。**1.4.9 的 DataAgent 镜像里
-    ``status`` 帧虽然在类型上声明了 ``tokens?: number``，但**所有发出点都没填过**
-    （只有 ``canStop`` 填了，``ws/handler.ts:591``），引擎唯一的用量信号是每轮一次
-    的 CLI ``result``。真正落在模型请求之间的只有 ``llm_usage_logs``：实例的每一次
+    **信号来自平台自己的 LLM 网关，不是引擎。**引擎的用量信号通常每轮只有一次，
+    落在收尾帧上。真正落在模型请求之间的只有 ``llm_usage_logs``：实例的每一次
     模型请求都要从 ``services/llm-proxy`` 过，记完账才回。
 
     **归因是实例级的，会多算——这是有意的。**网关只认 ``wp_api_key``，也就是只认
-    实例，认不出会话：引擎的 ``set_runtime_config`` 只能换 ``providerId``，换不了
-    key，没法给每条会话发一把独立的网关 token（那要等 P1-E-2）。于是本轮开始之后
+    实例，认不出会话：会话级运行配置只能换 provider，换不了 key，没法给每条会话
+    发一把独立的网关 token。于是本轮开始之后
     这个实例的**所有**模型开销都算到这一轮头上：同实例的另一条会话、托管的 IM 渠道、
     引擎内置的定时任务都会把这个数抬高。
 

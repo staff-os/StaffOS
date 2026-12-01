@@ -721,16 +721,14 @@ class TunnelAdapter:
         default from agent.json. Omitted means "keep the agent's own setting".
 
         ``model`` is the conversation's model choice (workbench toolbar). 空串 =
-        沿用引擎自身配置，与 ``approval_level`` 同语义。目前只有 dataagent bridge
-        认这个字段（它会在发消息前按会话下发 ``set_runtime_config``，不动引擎全局的
-        active provider）；其余引擎的模型在启动时就定死了，工作台侧据此把选择器置灰，
+        沿用引擎自身配置，与 ``approval_level`` 同语义。只有支持按会话切模型的 bridge
+        认这个字段；其余引擎的模型在启动时就定死了，工作台侧据此把选择器置灰，
         不会送来非空值。
 
         ``effort`` 是思考强度（low / medium / high / max），与 ``model`` 一起构成
         官方 Managed Agents 的 ``model.effort`` 那一对。空串 = 沿用引擎自身默认。
-        同样只有 dataagent bridge 认它，走的也是同一条 ``set_runtime_config``——
-        引擎那边把 providerId / modelId / effort 三者一起比对去重，同值不会白白
-        重启一次 CLI，所以每轮都带上是安全的。
+        同样只有支持会话级运行配置的 bridge 认它。bridge 应按值去重，同值不重复生效，
+        所以每轮都带上是安全的。
 
         ``heartbeat`` makes the returned stream emit a :data:`STREAM_HEARTBEAT`
         sentinel on every ``CHAT_STREAM_HEARTBEAT_S`` of silence. Only callers
@@ -817,8 +815,7 @@ class TunnelAdapter:
         payload: dict[str, Any] = {"request_id": request_id, "decision": decision}
         if scope:
             payload["scope"] = scope
-        # 交互型工具的作答。engine 侧把它拼进 permission_response 的 updatedInput，
-        # 工具结果里才有用户的选择（见 bridges/dataagent/src/approvalResponse.ts）。
+        # 交互型工具的作答。bridge 把它交回引擎，工具结果里才有用户的选择。
         if answers:
             payload["answers"] = answers
         await self._send(conn.ws, TunnelMessage(

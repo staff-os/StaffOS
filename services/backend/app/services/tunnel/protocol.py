@@ -44,7 +44,7 @@ class TunnelMessageType(str, Enum):
     # 上撞死：平台分不清「引擎在忙」和「引擎死了」，放弃流之后孤儿处置还会补一刀
     # chat.cancel 把干了半小时活的 CLI 杀掉。
     CHAT_RESPONSE_KEEPALIVE = "chat.response.keepalive"
-    # 实例主动报备一轮「引擎自发的对话」：DataAgent 的后台任务跑完后会自己开一轮做
+    # 实例主动报备一轮「引擎自发的对话」：有的引擎后台任务跑完后会自己开一轮做
     # 汇报，那一轮不对应任何 chat.request，所以这一帧**没有 reply_to**。payload 里的
     # push_id 由 bridge 现造，平台据此建 run 并注册路由，本轮后续的 chat.response.*
     # 都照常带 replyTo=push_id 回来。见 services/pushed_run_service.py。

@@ -78,7 +78,7 @@ class WorkbenchSession(BaseModel):
     # 思考强度（low / medium / high / max）。与 model_override 一起构成官方
     # Managed Agents 的 `model.effort` 那一对，独立成列而不是编进 model_override：
     # 两者的取值域、校验、以及「谁认这个字段」都不一样（模型名各引擎自定，
-    # effort 目前只有 dataagent 认），挤在一个字符串里迟早要拆。
+    # effort 只有部分引擎认），挤在一个字符串里迟早要拆。
     # 空 = 沿用引擎自身默认，与 model_override 同语义。
     effort_override: Mapped[str | None] = mapped_column(String(16), nullable=True)
 

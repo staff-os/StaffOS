@@ -74,9 +74,8 @@ def _get_http_client(skip_ssl_verify: bool = False) -> httpx.AsyncClient:
     return _http_client
 
 
-# 引擎带回来的审计标识。session 头说明这次调用属于哪个平台会话（dataagent 由
-# artifacts/dataagent-image/ 的构建期补丁注入），trace-id 是引擎给每次请求打的
-# 指纹。两个头都缺失不影响转发 —— 审计精度降级，转发不受影响。
+# 引擎带回来的审计标识。session 头说明这次调用属于哪个平台会话，trace-id 是
+# 引擎给每次请求打的指纹。两个头都缺失不影响转发 —— 审计精度降级，转发不受影响。
 SESSION_KEY_HEADER = "x-staffos-session-key"
 ENGINE_TRACE_ID_HEADER = "trace-id"
 
@@ -293,7 +292,7 @@ def _strip_content_from_response(body: bytes) -> str | None:
         return None
 
 
-# 与 DataAgent 的 traceCapture 保持同一套判定（SENSITIVE_KEY_RE）。
+# 敏感字段判定。
 # `token(?!s)` 是刻意写的：拦住 token / access_token / api_token，
 # 放行 input_tokens / max_tokens / prompt_tokens 这些计数字段 —— 它们是审计要看的数。
 _SENSITIVE_KEY_RE = re.compile(

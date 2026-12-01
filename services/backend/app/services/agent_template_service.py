@@ -306,8 +306,7 @@ async def _apply_tools(
 
     与人设文件同理放在 DB 事务外：走 kubectl exec / 宿主机路径，耗时且可能失败。
     失败只记降级 —— 少关几个工具是能力边界不够严，不该让整个部署判失败。
-    qwenpaw 写的是 agent.json 的 ``tools.builtin_tools``，下一轮对话即生效；
-    dataagent 写 settings.json，对**新建的会话**生效（CLI 子进程启动时读）。
+    qwenpaw 写的是 agent.json 的 ``tools.builtin_tools``，下一轮对话即生效。
     """
     from app.services.nfs_mount import remote_fs
     from app.services.runtime.tool_state_adapter import tool_state_adapter_for

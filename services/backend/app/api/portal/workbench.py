@@ -1562,8 +1562,8 @@ async def chat(
                     # 任一 run 卡住就会把其余对话全部堵死。
                     session_key=session_id,
                     approval_level=approval_level,
-                    # 会话选定的模型。dataagent bridge 会据此把引擎的 active
-                    # provider 热切过去；其余引擎忽略（工作台侧已置灰选择器）。
+                    # 会话选定的模型。支持按会话切模型的 bridge 据此热切；
+                    # 其余引擎忽略（工作台侧已置灰选择器）。
                     model=session.model_override or "",
                     effort=session.effort_override or "",
                     # 工具审批期间隧道上一帧不发，这条 SSE 要靠心跳撑过网关的
@@ -1762,7 +1762,7 @@ async def chat(
                                             )
                             continue
                         if ev_stream == "progress":
-                            # 一行进度。dataagent bridge 用它透出子智能体的动静
+                            # 一行进度。bridge 可以用它透出子智能体的动静
                             # （父调用的卡片上显示子智能体在调什么），以及上下文
                             # 压缩这类「看着卡住其实在干活」的状态。
                             #

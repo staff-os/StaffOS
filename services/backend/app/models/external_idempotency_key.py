@@ -5,7 +5,7 @@
 里多出一条回复。
 
 一行记录就是一次「这个键占住了」的声明，`(api_key_id, external_user, key_hash)`
-唯一。三段式与 DataAgent 应用中心一致：先占位（``in_flight``），run 起来后绑上
+唯一。三段式：先占位（``in_flight``），run 起来后绑上
 ``run_id``，收尾时写回结果转 ``completed``；这一轮失败则整行软删，让调用方还能重试
 ——把失败的键永久占住比不做幂等更糟。
 """
