@@ -126,6 +126,9 @@ StaffOS/
 | 插件改源码必须重新构建 `dist` | 质量门禁 `plugins` job 重新构建后比对 |
 | Shell 脚本、Dockerfile、workflow 不新增 lint 问题 | `scripts/guards/lint_ratchet.py`（shellcheck、hadolint、actionlint，增量） |
 | K8s 清单、`docker-compose.yml` 可解析 | kubeconform、`docker compose config` |
+| 镜像能构建，引擎镜像组件齐全 | 质量门禁 `images` job（`scripts/ci_image_check.sh`，PR 只构建改到的镜像） |
+| 豁免与基线只减不增 | `scripts/report_baselines.py`：PR 上任一基线增加即失败，确需增加时加 `baseline-increase` 标签并在 PR 中说明 |
+| E2E 用例清单非空、`@quarantine` 有负责人和到期日 | `e2e/scripts/check-list.mjs`（E2E workflow 静态校验）；其余 E2E 约定仅审查，见 `e2e/AGENTS.md` |
 | Docker `--platform`、K8s `--context`、发版脚本手动执行、破坏性操作确认 | 仅审查（操作规范，不在代码中体现） |
 | 修改代码后同步同源逻辑副本、引擎行为需源码依据 | 仅审查（审查规范 D3.4、D5.3） |
 | JSONC 剥离注释、NFS 路径转换 | 仅审查 |

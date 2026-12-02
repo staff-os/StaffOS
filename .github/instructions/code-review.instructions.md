@@ -21,6 +21,8 @@ applyTo: "**"
 | 前端 emoji、组件直接 `fetch`、`eslint-disable` 无理由、i18n 键不一致 | `npm run lint`、`src/i18n/locales.test.ts` |
 | 中文文件名、真人邮箱、密钥 | `check_repo_rules.py`、gitleaks |
 | PR 标题、`Co-authored-by` | `check_pr_metadata.py` |
+| 镜像构建失败、引擎镜像缺组件 | 质量门禁 `images` job |
+| 基线（`noqa`、`eslint-disable`、`ignore_imports` 等）数量增加 | `scripts/report_baselines.py`；带 `baseline-increase` 标签的 PR 仍需逐条审查理由 |
 
 **绕过检查本身就是审查重点**：每条新增的豁免都要问"理由是否成立、能否不豁免"。
 
