@@ -45,6 +45,10 @@ jobs:
   repo-rules:
     name: 仓库规则 / 文档一致性 / 密钥扫描
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # 基线趋势要现查 PR 标签（baseline-increase）
+      pull-requests: read
 
     steps:
       - name: Checkout
@@ -70,6 +74,26 @@ jobs:
           python -m unittest discover -s scripts -p "test_type_diff.py"
           python -m unittest discover -s scripts -p "test_check_pr_metadata.py"
           python -m unittest discover -s scripts -p "test_detect_changes.py"
+          python -m unittest discover -s scripts -p "test_report_baselines.py"
+
+      - name: 基线趋势（只减不增，结果见 job summary）
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            # 重新运行 job 时事件里的标签是旧的，现查一次
+            PR_LABELS=$(gh pr view "${PR_NUMBER}" --repo "${GITHUB_REPOSITORY}" --json labels --jq '[.labels[].name] | join(",")')
+            export PR_LABELS
+            python scripts/report_baselines.py --base-rev HEAD^1 --head-rev HEAD
+          elif [ "${EVENT_NAME}" = "push" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            python scripts/report_baselines.py --base-rev "${PUSH_BEFORE}" --head-rev "${PUSH_AFTER}" --report-only
+          else
+            python scripts/report_baselines.py --head-rev HEAD
+          fi
 
       - name: 提交信息（仅 push；PR 由「PR 规范」workflow 检查）
         if: github.event_name == 'push'
