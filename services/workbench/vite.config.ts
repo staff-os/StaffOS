@@ -39,5 +39,13 @@ export default defineConfig({
   test: {
     environment: 'happy-dom',
     globals: true,
+    // 只在 npm run test:coverage 时生效。include 覆盖全部源码，没有测试的文件按 0% 计入，
+    // CI 用 cobertura 报告计算本次改动行的覆盖率
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/**/*.test.{ts,tsx}', 'src/**/*.d.ts'],
+      reporter: ['text-summary', 'cobertura'],
+    },
   },
 })

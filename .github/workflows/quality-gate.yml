@@ -181,6 +181,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 覆盖率报告对比目标分支（HEAD^1）
+          fetch-depth: 2
 
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -214,9 +217,23 @@ jobs:
           # 不用 alembic check：库里有一批已知历史漂移，见 alembic/drift_baseline.txt
           uv run python alembic/check_drift.py
 
-      - name: Pytest
+      - name: Pytest（同时生成覆盖率）
         working-directory: services/backend
-        run: uv run pytest
+        run: uv run pytest --cov=app --cov-report=xml --cov-report=term
+
+      # 先不阻断：总覆盖率和本次改动行的覆盖率写进 job summary，P3 再设下限
+      - name: 覆盖率报告（不阻断）
+        if: github.event_name == 'pull_request'
+        working-directory: services/backend
+        run: |
+          {
+            echo "## 后端覆盖率"
+            echo ""
+            echo "总覆盖率：$(uv run coverage report --format=total)%"
+            echo ""
+            uv run diff-cover coverage.xml --compare-branch=HEAD^1 --format "markdown:${RUNNER_TEMP}/diff-cover.md" > /dev/null
+            cat "${RUNNER_TEMP}/diff-cover.md"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   workbench:
     name: Workbench Build / Test
@@ -227,6 +244,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 覆盖率报告对比目标分支（HEAD^1）
+          fetch-depth: 2
 
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -247,9 +267,25 @@ jobs:
         working-directory: services/workbench
         run: npm run build
 
-      - name: Test workbench
+      - name: Test workbench（同时生成覆盖率）
         working-directory: services/workbench
-        run: npm test
+        run: npm run test:coverage
+
+      - name: 覆盖率报告（不阻断）
+        if: github.event_name == 'pull_request'
+        working-directory: services/workbench
+        env:
+          DIFF_COVER_VERSION: 11.0.5
+        run: |
+          {
+            echo "## 工作台覆盖率"
+            echo ""
+            python3 -c "import xml.etree.ElementTree as ET; r = ET.parse('coverage/cobertura-coverage.xml').getroot(); print(f'总行覆盖率：{float(r.get(\"line-rate\")) * 100:.1f}%')"
+            echo ""
+            pipx run "diff-cover==${DIFF_COVER_VERSION}" coverage/cobertura-coverage.xml --compare-branch=HEAD^1 \
+              --format "markdown:${RUNNER_TEMP}/diff-cover.md" > /dev/null
+            cat "${RUNNER_TEMP}/diff-cover.md"
+          } >> "$GITHUB_STEP_SUMMARY"
 
   llm-proxy:
     name: LLM Proxy Ruff / Pytest
