@@ -163,7 +163,7 @@ else
 
   if [ "${ENGINE}" = "hermes" ]; then
     HERMES_CONTEXT_DIR="${SCRIPT_DIR}/.."
-    docker_build "${HERMES_CONTEXT_DIR}" "${REGISTRY}:${IMAGE_TAG}" \
+    docker_build "${HERMES_CONTEXT_DIR}" "${REGISTRY}:${IMAGE_TAG}" "${TARGET_PLATFORM}" \
       -f "${ENGINE_DIR}/Dockerfile" \
       --build-arg "${ENGINE_UPPER}_VERSION=${BUILD_ARG_VERSION}" \
       --build-arg IMAGE_VERSION="${IMAGE_TAG}"
