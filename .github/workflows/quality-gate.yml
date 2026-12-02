@@ -28,6 +28,7 @@ jobs:
       bridges: ${{ steps.detect.outputs.bridges }}
       plugins: ${{ steps.detect.outputs.plugins }}
       infra: ${{ steps.detect.outputs.infra }}
+      images: ${{ steps.detect.outputs.images }}
 
     steps:
       - name: Checkout
@@ -467,11 +468,32 @@ jobs:
           cp .env.example .env
           docker compose config --quiet
 
+  images:
+    # 只构建不推送。PR 只构建改动涉及的镜像，定时与手动触发构建全部（镜像表见 scripts/detect_changes.py）
+    name: 镜像试构建（${{ matrix.image }}）
+    needs: changes
+    if: needs.changes.outputs.images != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ${{ fromJSON(needs.changes.outputs.images) }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: 构建 linux/amd64 镜像并验证
+        env:
+          IMAGE: ${{ matrix.image }}
+        run: scripts/ci_image_check.sh "${IMAGE}"
+
   result:
     # 分支保护只需把这一项设为必需检查：按路径跳过的 job 视为通过，
     # 其余任何失败、取消，或改动范围识别本身失败，都会让它失败（fail-closed）
     name: 质量门禁结果
-    needs: [changes, repo-rules, backend, workbench, llm-proxy, bridges, plugins, infra]
+    needs: [changes, repo-rules, backend, workbench, llm-proxy, bridges, plugins, infra, images]
     if: always()
     runs-on: ubuntu-latest
 

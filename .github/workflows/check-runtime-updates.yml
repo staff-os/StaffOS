@@ -116,16 +116,15 @@ jobs:
             - [ ] **CLI 行为** — `openclaw gateway` 参数是否变更
             - [ ] **技能下发** — `SKILL.md` 格式、`extraDirs` 机制是否变更
             - [ ] **安全管道** — `tools.exec.*` 配置项、Security WebSocket 协议是否变更
-            - [ ] **镜像验证** — `./verify.sh <image:tag>` 全部 PASS
+            - [ ] **镜像验证** — 质量门禁的「镜像试构建（openclaw）」已在本 PR 上构建并跑完 `verify.sh`，确认该检查通过
 
             ---
 
             **此 PR 由 GitHub Actions 自动创建。**
 
             合并后请：
-            1. 构建新镜像：`./build.sh openclaw --version ${{ steps.latest.outputs.version }}`
-            2. 运行验证：`./verify.sh <image:tag>`
-            3. 在引擎版本管理中发布新版本
+            1. 构建并推送新镜像：`./build.sh openclaw --version ${{ steps.latest.outputs.version }}`（CI 只试构建，不推送）
+            2. 在引擎版本管理中发布新版本
           labels: |
             dependencies
 
@@ -215,14 +214,14 @@ jobs:
             - [ ] **会话存储** — `workspaces/*/sessions`、`history.db`、`chats.json` 结构是否变更
             - [ ] **技能门控** — workspace `skill.json` manifest schema 是否变更
             - [ ] **Gateway 协议** — 端口 8088、`/api/version` 探针是否变更
-            - [ ] **镜像验证** — 构建后 `pip show qwenpaw` 与插件文件存在性
+            - [ ] **镜像验证** — 质量门禁的「镜像试构建（qwenpaw）」已在本 PR 上构建并检查 `pip show qwenpaw`、插件文件与技能依赖，确认该检查通过
 
             ---
 
             **此 PR 由 GitHub Actions 自动创建。**
 
             合并后请：
-            1. 构建新镜像：`./build.sh qwenpaw --version ${{ steps.latest.outputs.version }}`
+            1. 构建并推送新镜像：`./build.sh qwenpaw --version ${{ steps.latest.outputs.version }}`（CI 只试构建，不推送）
             2. 在引擎版本管理中发布新版本
           labels: |
             dependencies

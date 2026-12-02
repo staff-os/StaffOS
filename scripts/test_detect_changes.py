@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from detect_changes import COMPONENTS, detect  # noqa: E402
+from detect_changes import COMPONENTS, IMAGES, detect, detect_images  # noqa: E402
 
 
 def selected(*files: str) -> set[str]:
@@ -34,6 +34,25 @@ class DetectTest(unittest.TestCase):
     def test_gate_change_runs_everything(self) -> None:
         self.assertEqual(selected(".github/workflows/quality-gate.yml"), set(COMPONENTS))
         self.assertEqual(selected("scripts/detect_changes.py"), set(COMPONENTS))
+
+
+
+class DetectImagesTest(unittest.TestCase):
+    def test_pr_builds_only_touched_images(self) -> None:
+        self.assertEqual(detect_images("pull_request", ["services/backend/uv.lock"]), ["backend"])
+        self.assertEqual(detect_images("pull_request", ["bridges/qwenpaw/channel.py"]), ["qwenpaw"])
+        self.assertEqual(detect_images("pull_request", ["plugins/channel-staffos/dist/index.cjs"]), ["backend"])
+
+    def test_source_changes_do_not_rebuild_service_images(self) -> None:
+        self.assertEqual(detect_images("pull_request", ["services/backend/app/main.py"]), [])
+
+    def test_shared_build_scripts(self) -> None:
+        self.assertEqual(detect_images("pull_request", ["artifacts/common.sh"]), ["qwenpaw", "hermes", "openclaw"])
+        self.assertEqual(detect_images("pull_request", ["scripts/ci_image_check.sh"]), list(IMAGES))
+
+    def test_push_builds_nothing_and_schedule_builds_all(self) -> None:
+        self.assertEqual(detect_images("push", ["services/backend/uv.lock"]), [])
+        self.assertEqual(detect_images("schedule", []), list(IMAGES))
 
 
 if __name__ == "__main__":
