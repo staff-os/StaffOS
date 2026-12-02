@@ -40,11 +40,13 @@ updates:
       prefix: chore(deps)
 
   - package-ecosystem: npm
-    directory: /services/workbench
+    directories:
+      - /services/workbench
+      - /plugins
     schedule:
       interval: monthly
     groups:
-      workbench:
+      npm:
         patterns:
           - "*"
     commit-message:
