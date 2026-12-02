@@ -8,16 +8,15 @@ from pathlib import Path
 
 import pytest
 
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from hermes_staffos_bridge import plugin
 from hermes_staffos_bridge.hermes_channel import (
-    _ThinkingPreambleFilter,
     _build_learning_prompt,
     _extract_learning_result,
     _failed_learning_result,
     _post_learning_callback,
+    _ThinkingPreambleFilter,
 )
 
 

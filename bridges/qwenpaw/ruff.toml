@@ -1,0 +1,19 @@
+# 与 services/backend 的 Ruff 规则保持一致。本目录随镜像下发为 QwenPaw 插件，没有 pyproject.toml
+target-version = "py312"
+line-length = 120
+
+[lint]
+select = [
+    "E", "F", "I", "N", "W", "UP",
+    "B",
+    "S102", "S301", "S307", "S506",
+    "T201",
+    "G004",
+]
+ignore = [
+    "E501", "UP017", "UP042", "E702", "UP035", "UP041", "UP046", "N818",
+    "B904", "B905",
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["T201"]

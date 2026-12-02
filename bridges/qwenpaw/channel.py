@@ -304,7 +304,7 @@ class StaffOSChannel(BaseChannel):  # type: ignore[misc]
         config: Any,
         on_reply_sent: Any = None,
         **kwargs: Any,
-    ) -> "StaffOSChannel":
+    ) -> StaffOSChannel:
         base_kwargs = {k: v for k, v in kwargs.items() if k in _BASE_CHANNEL_KWARGS}
         return cls(
             process=process,
