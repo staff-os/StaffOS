@@ -1,0 +1,14 @@
+{
+  "name": "staffos-plugins-tooling",
+  "version": "0.0.0",
+  "private": true,
+  "description": "插件的构建与测试工具，本地与 CI 共用；不随插件下发。各插件目录的 package.json 由 OpenClaw 读取，依赖 openclaw 工作区，无法单独 npm ci",
+  "scripts": {
+    "build": "npm run build --prefix channel-staffos && npm run build --prefix channel-dingtalk && npm run build --prefix channel-learning",
+    "test": "npm test --prefix channel-staffos"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.3",
+    "vitest": "^4.0.18"
+  }
+}
