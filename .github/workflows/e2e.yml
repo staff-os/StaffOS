@@ -1,0 +1,107 @@
+name: E2E
+
+# 观察期：本 workflow 不挂进「质量门禁结果」，失败只报告不阻断合并。
+# flaky 率稳定达标后再并入门禁（docs/代码质量保障方案.md 第 6 节 P3）。
+# 起服务、种子、跑用例、收日志、拆除全部由 e2e/scripts/run.mjs 负责，这里只调用它。
+
+on:
+  pull_request:
+    paths:
+      - "services/backend/**"
+      - "services/workbench/**"
+      - "services/llm-proxy/**"
+      - "bridges/qwenpaw/**"
+      - "docker-compose.yml"
+      - "e2e/**"
+      - ".github/workflows/e2e.yml"
+  # 夜间跑全部确定性用例（PR 只跑 @smoke）
+  schedule:
+    - cron: "0 18 * * *"
+  workflow_dispatch:
+    inputs:
+      grep:
+        description: "只跑匹配的用例（Playwright --grep），留空跑全部确定性用例"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: E2E 静态校验
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: e2e
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      # 类型检查、mock 模型自测、用例清单（非空、有可执行的 @smoke、@quarantine 未过期）
+      - name: 静态校验
+        run: npm run check
+
+  run:
+    name: ${{ github.event_name == 'pull_request' && 'E2E 冒烟（@smoke）' || 'E2E 全量' }}
+    needs: static
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: e2e
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: 安装依赖与 Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: 运行 E2E
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GREP: ${{ inputs.grep }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            npm run e2e:smoke
+          elif [ -n "${GREP}" ]; then
+            npm run e2e -- --grep "${GREP}"
+          else
+            npm run e2e
+          fi
+
+      - name: 上传报告、trace 与服务日志
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            e2e/test-results/
+            e2e/playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore
