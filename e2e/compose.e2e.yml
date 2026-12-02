@@ -1,0 +1,44 @@
+# E2E 专用的 compose 覆盖文件，与根目录 docker-compose.yml 叠加使用：
+#   docker compose -p staffos-e2e --env-file e2e/e2e.env \
+#     -f docker-compose.yml -f e2e/compose.e2e.yml up -d --build
+# 一般不直接敲，由 e2e/scripts/run.mjs 统一起停。
+#
+# 与正式部署的差别：
+# - 新增 mock-llm，替代真实模型服务，回复可预测（见 e2e/mock-llm/server.mjs）
+# - 端口改到 458x，避免和本机开发环境冲突；postgres 不对外暴露，数据放命名卷，down -v 即清空
+# - 实例与 codex 数据目录放在 e2e/.data，已被 .gitignore 忽略
+# - 共享宿主（引擎）默认不启动，需要 E2E_WITH_ENGINE=1（run.mjs 会加 --profile engine）
+# 需要 Docker Compose 2.24 以上（!reset / !override 语法）。
+
+services:
+  mock-llm:
+    image: node:22-alpine
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    volumes:
+      - ./e2e/mock-llm:/app:ro
+    environment:
+      PORT: "8090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8090/health >/dev/null || exit 1"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    ports:
+      - "${MOCK_LLM_PORT:-4584}:8090"
+
+  postgres:
+    ports: !reset []
+    volumes: !override
+      - e2e-postgres:/var/lib/postgresql/data
+
+  staffos-backend:
+    depends_on:
+      mock-llm:
+        condition: service_healthy
+
+  shared-host:
+    profiles: ["engine"]
+
+volumes:
+  e2e-postgres:

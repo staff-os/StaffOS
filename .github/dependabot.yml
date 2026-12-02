@@ -43,6 +43,7 @@ updates:
     directories:
       - /services/workbench
       - /plugins
+      - /e2e
     schedule:
       interval: monthly
     groups:

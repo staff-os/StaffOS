@@ -1,0 +1,5 @@
+node_modules/
+test-results/
+playwright-report/
+# compose 运行时的数据目录（实例、codex），由 docker 创建，属主可能是 root
+.data/

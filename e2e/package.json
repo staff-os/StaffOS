@@ -1,0 +1,20 @@
+{
+  "name": "staffos-e2e",
+  "version": "0.0.0",
+  "private": true,
+  "description": "StaffOS 全栈 E2E：docker compose 起全部服务 + mock 模型 + Playwright。约定见 AGENTS.md",
+  "type": "module",
+  "scripts": {
+    "check": "npm run typecheck && npm run test:mock && npm run check:list",
+    "typecheck": "tsc --noEmit",
+    "test:mock": "node --test mock-llm/server.test.mjs",
+    "check:list": "node scripts/check-list.mjs",
+    "e2e": "node scripts/run.mjs",
+    "e2e:smoke": "node scripts/run.mjs --grep @smoke"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^24.10.1",
+    "typescript": "~5.9.3"
+  }
+}
