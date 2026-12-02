@@ -50,7 +50,7 @@ fi
 # ---------- 可选：缺工具时提示后跳过 ----------
 
 # Ruff：每个组件用自己的配置和锁定的 ruff 版本
-for component in services/backend; do
+for component in services/backend services/llm-proxy bridges/hermes; do
   files=$(pick "^${component}/.*\.py$" "${component}/")
   [ -n "${files}" ] || continue
   if ! command -v uv >/dev/null 2>&1; then

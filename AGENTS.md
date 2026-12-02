@@ -32,7 +32,7 @@ StaffOS/
 
 本文件是所有代码代理的统一入口。工具未自动加载时，开始工作前主动打开本文件。修改某个目录下的文件时，离它最近的 `AGENTS.md` 同时适用，冲突时以更近的为准。
 
-- 改后端前阅读[后端规则](services/backend/AGENTS.md)，改工作台前阅读[工作台规则](services/workbench/AGENTS.md)。
+- 改后端前阅读[后端规则](services/backend/AGENTS.md)，改工作台前阅读[工作台规则](services/workbench/AGENTS.md)。改 LLM Proxy、bridge、插件前分别阅读 [llm-proxy 规则](services/llm-proxy/AGENTS.md)、[bridge 规则](bridges/AGENTS.md)、[插件规则](plugins/AGENTS.md)，其中写有与 CI 一致的本地检查命令。
 - 规划功能、写设计文档或排查问题时，阅读[开发流程](docs/engineering/development-workflow.md)。使用 Figma 时，按该文档的调用间隔执行。
 - 创建分支、提交或处理社区 PR 前，阅读 [Git 与社区贡献规范](docs/engineering/git-conventions.md)。代码审查使用[审查标准](.github/instructions/code-review.instructions.md)，验证范围参照[测试策略](docs/测试策略.md)。
 - 排查运行环境或改动实例基础设施前，阅读[运行与部署规范](docs/engineering/operations.md)。发版、部署、转生产或初始化时，阅读[发版与部署技能](.agents/skills/release-deploy/SKILL.md)。
@@ -122,6 +122,10 @@ StaffOS/
 | 公开仓库不得包含密钥与内部信息 | gitleaks（新增提交）；内部组织信息仅审查 |
 | 提交信息与 PR 标题格式、禁止 `Co-authored-by` | `scripts/check_pr_metadata.py`：PR 检查标题和全部提交，push `main` 检查推送区间；本地 `commit-msg` 钩子复用同一规则 |
 | 规则文档引用的路径必须存在 | `scripts/check_docs_consistency.py` |
+| llm-proxy、hermes、qwenpaw 的 Python 风格 | 各自目录的 Ruff 配置（规则与后端一致） |
+| 插件改源码必须重新构建 `dist` | 质量门禁 `plugins` job 重新构建后比对 |
+| Shell 脚本、Dockerfile、workflow 不新增 lint 问题 | `scripts/guards/lint_ratchet.py`（shellcheck、hadolint、actionlint，增量） |
+| K8s 清单、`docker-compose.yml` 可解析 | kubeconform、`docker compose config` |
 | Docker `--platform`、K8s `--context`、发版脚本手动执行、破坏性操作确认 | 仅审查（操作规范，不在代码中体现） |
 | 修改代码后同步同源逻辑副本、引擎行为需源码依据 | 仅审查（审查规范 D3.4、D5.3） |
 | JSONC 剥离注释、NFS 路径转换 | 仅审查 |

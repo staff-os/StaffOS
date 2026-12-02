@@ -28,6 +28,8 @@ RULE_DOC_GLOBS = (
     ".agents/skills/*/SKILL.md",
     ".github/instructions/*.md",
     "services/*/AGENTS.md",
+    "bridges/AGENTS.md",
+    "plugins/AGENTS.md",
     "services/*/CLAUDE.md",
     "services/*/GEMINI.md",
     "services/backend/app/data/builtin_skills/README.md",

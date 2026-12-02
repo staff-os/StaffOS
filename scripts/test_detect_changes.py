@@ -1,0 +1,40 @@
+"""detect_changes.py 的自测：路径到 job 的映射。"""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from detect_changes import COMPONENTS, detect  # noqa: E402
+
+
+def selected(*files: str) -> set[str]:
+    return {name for name, run in detect(list(files)).items() if run}
+
+
+class DetectTest(unittest.TestCase):
+    def test_single_component(self) -> None:
+        self.assertEqual(selected("services/llm-proxy/app/proxy.py"), {"llm_proxy"})
+        self.assertEqual(selected("plugins/channel-staffos/src/channel.ts"), {"plugins"})
+        self.assertEqual(selected("bridges/qwenpaw/channel.py"), {"bridges"})
+
+    def test_dataagent_is_not_wired_yet(self) -> None:
+        self.assertEqual(selected("bridges/dataagent/src/index.ts"), set())
+
+    def test_infra_paths(self) -> None:
+        self.assertEqual(selected("deploy/deploy.sh"), {"infra"})
+        self.assertEqual(selected("services/backend/Dockerfile"), {"backend", "infra"})
+        self.assertEqual(selected("docker-compose.yml"), {"infra"})
+        self.assertEqual(selected(".github/workflows/type-check.yml"), {"infra"})
+
+    def test_docs_only_runs_nothing(self) -> None:
+        self.assertEqual(selected("docs/README.md"), set())
+
+    def test_gate_change_runs_everything(self) -> None:
+        self.assertEqual(selected(".github/workflows/quality-gate.yml"), set(COMPONENTS))
+        self.assertEqual(selected("scripts/detect_changes.py"), set(COMPONENTS))
+
+
+if __name__ == "__main__":
+    unittest.main()

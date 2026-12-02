@@ -5,12 +5,16 @@ on:
   push:
     branches:
       - main
+  # 每周全量巡检：所有 job 全量运行，发现没有锁版本的依赖、基础镜像在无人改代码时的变化
+  schedule:
+    - cron: "0 2 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: quality-gate-${{ github.ref }}
+  group: quality-gate-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,6 +24,10 @@ jobs:
     outputs:
       backend: ${{ steps.detect.outputs.backend }}
       workbench: ${{ steps.detect.outputs.workbench }}
+      llm_proxy: ${{ steps.detect.outputs.llm_proxy }}
+      bridges: ${{ steps.detect.outputs.bridges }}
+      plugins: ${{ steps.detect.outputs.plugins }}
+      infra: ${{ steps.detect.outputs.infra }}
 
     steps:
       - name: Checkout
@@ -27,26 +35,12 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: 按路径判断需要运行的 job
+      - name: 按路径判断需要运行的 job（路径表见 scripts/detect_changes.py）
         id: detect
         env:
           EVENT_NAME: ${{ github.event_name }}
-        run: |
-          if [ "${EVENT_NAME}" != "pull_request" ]; then
-            # 推送到 main 一律全量运行
-            echo "backend=true" >> "$GITHUB_OUTPUT"
-            echo "workbench=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # PR 检出的是合并提交，HEAD^1 即目标分支
-          files=$(git diff --name-only HEAD^1 HEAD)
-          printf '%s\n' "${files}"
-          shared='^\.github/workflows/quality-gate\.yml$'
-          if printf '%s\n' "${files}" | grep -Eq "^services/backend/|${shared}"; then backend=true; else backend=false; fi
-          if printf '%s\n' "${files}" | grep -Eq "^services/workbench/|${shared}"; then workbench=true; else workbench=false; fi
-          echo "backend=${backend}" >> "$GITHUB_OUTPUT"
-          echo "workbench=${workbench}" >> "$GITHUB_OUTPUT"
-          echo "backend=${backend} workbench=${workbench}"
+        # PR 检出的是合并提交，HEAD^1 即目标分支；push、定时、手动触发一律全量运行
+        run: python3 scripts/detect_changes.py --event "${EVENT_NAME}" --base HEAD^1 --head HEAD
 
   repo-rules:
     name: 仓库规则 / 文档一致性 / 密钥扫描
@@ -75,6 +69,7 @@ jobs:
           python -m unittest discover -s scripts/guards -p "test_*.py"
           python -m unittest discover -s scripts -p "test_type_diff.py"
           python -m unittest discover -s scripts -p "test_check_pr_metadata.py"
+          python -m unittest discover -s scripts -p "test_detect_changes.py"
 
       - name: 提交信息（仅 push；PR 由「PR 规范」workflow 检查）
         if: github.event_name == 'push'
@@ -232,11 +227,191 @@ jobs:
         working-directory: services/workbench
         run: npm test
 
+  llm-proxy:
+    name: LLM Proxy Ruff / Pytest
+    needs: changes
+    if: needs.changes.outputs.llm_proxy == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Install dependencies（uv.lock 与 pyproject.toml 不一致即失败）
+        working-directory: services/llm-proxy
+        run: uv sync --locked --group dev
+
+      - name: Ruff
+        working-directory: services/llm-proxy
+        run: uv run ruff check app tests
+
+      - name: Pytest
+        working-directory: services/llm-proxy
+        run: uv run pytest
+
+  bridges:
+    # dataagent 是否保留尚未确定，暂不接入
+    name: Bridges Ruff / Pytest（hermes / qwenpaw）
+    needs: changes
+    if: needs.changes.outputs.bridges == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: hermes（uv.lock 与 pyproject.toml 不一致即失败）
+        working-directory: bridges/hermes
+        run: |
+          uv sync --locked --group dev
+          uv run ruff check src tests
+          uv run pytest
+
+      - name: qwenpaw（运行时依赖与镜像一致不锁版本，测试工具见 requirements-dev.txt）
+        working-directory: bridges/qwenpaw
+        run: |
+          uv run --no-project --with-requirements requirements-dev.txt ruff check .
+          uv run --no-project --with-requirements requirements-dev.txt python -m pytest tests -p no:cacheprovider
+
+  plugins:
+    name: Plugins Build / Test
+    needs: changes
+    if: needs.changes.outputs.plugins == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: plugins/package-lock.json
+
+      # 各插件的 package.json 依赖 openclaw 工作区，不能单独安装；构建与测试工具统一锁在 plugins/package.json
+      - name: Install plugin tooling
+        working-directory: plugins
+        run: npm ci
+
+      - name: Test plugins
+        working-directory: plugins
+        run: npm test
+
+      - name: 已提交的 dist 与源码一致（后端镜像直接打包 dist）
+        working-directory: plugins
+        run: |
+          npm run build
+          if ! git diff --exit-code --stat -- '*/dist/'; then
+            echo "::error::插件 dist 与源码不一致：在 plugins/ 下执行 npm ci && npm run build 后提交 dist"
+            exit 1
+          fi
+
+  infra:
+    name: Shell / Dockerfile / Workflow / K8s / Compose
+    needs: changes
+    if: needs.changes.outputs.infra == 'true'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # 增量棘轮要读取推送前提交里的文件
+          fetch-depth: 0
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: 安装 hadolint / actionlint / kubeconform（校验 SHA-256；shellcheck 为 runner 预装）
+        env:
+          HADOLINT_VERSION: v2.15.1
+          HADOLINT_SHA256: c7187db94eeeeca956519a6af171adc31453941a1e777961f6e680f697c8c507
+          ACTIONLINT_VERSION: 1.7.12
+          ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+          KUBECONFORM_VERSION: v0.8.0
+          KUBECONFORM_SHA256: 9bc2bffbf71f261128533edaf912153948b7ff238f9a531ae6d34466ec287883
+        run: |
+          mkdir -p "${RUNNER_TEMP}/bin"
+          cd "${RUNNER_TEMP}"
+          curl -sSfL -o hadolint "https://github.com/hadolint/hadolint/releases/download/${HADOLINT_VERSION}/hadolint-linux-x86_64"
+          echo "${HADOLINT_SHA256}  hadolint" | sha256sum -c -
+          install -m 0755 hadolint bin/hadolint
+          archive="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl -sSfL -o "${archive}" "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${archive}"
+          echo "${ACTIONLINT_SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "${archive}" -C bin actionlint
+          curl -sSfL -o kubeconform.tar.gz "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+          echo "${KUBECONFORM_SHA256}  kubeconform.tar.gz" | sha256sum -c -
+          tar -xzf kubeconform.tar.gz -C bin kubeconform
+          echo "${RUNNER_TEMP}/bin" >> "$GITHUB_PATH"
+          shellcheck --version | head -2
+
+      - name: 确定比较范围
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            args="--base-rev HEAD^1 --head-rev HEAD"
+          elif [ "${EVENT_NAME}" = "push" ] && git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            args="--base-rev ${PUSH_BEFORE} --head-rev ${PUSH_AFTER}"
+          else
+            # 定时、手动触发，或找不到推送前的提交：全量报告存量，不失败
+            args="--all"
+          fi
+          echo "RATCHET_ARGS=${args}" >> "$GITHUB_ENV"
+          echo "比较范围: ${args}"
+
+      # 以下三项只拦新增：同一文件里某条规则的次数多于基线即失败，存量不阻塞
+      - name: Shell 脚本（shellcheck，增量）
+        run: |
+          # shellcheck disable=SC2086 # RATCHET_ARGS 含多个参数，需要按空格拆分
+          python scripts/guards/lint_ratchet.py --tool shellcheck ${RATCHET_ARGS}
+
+      - name: Dockerfile（hadolint，增量）
+        run: |
+          # shellcheck disable=SC2086 # RATCHET_ARGS 含多个参数，需要按空格拆分
+          python scripts/guards/lint_ratchet.py --tool hadolint ${RATCHET_ARGS}
+
+      - name: Workflow（actionlint，增量）
+        run: |
+          # shellcheck disable=SC2086 # RATCHET_ARGS 含多个参数，需要按空格拆分
+          python scripts/guards/lint_ratchet.py --tool actionlint ${RATCHET_ARGS}
+
+      - name: K8s 清单（kubeconform）
+        run: kubeconform -summary -ignore-missing-schemas deploy/k8s/*.yaml
+
+      - name: docker-compose.yml（docker compose config）
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
   result:
     # 分支保护只需把这一项设为必需检查：按路径跳过的 job 视为通过，
     # 其余任何失败、取消，或改动范围识别本身失败，都会让它失败（fail-closed）
     name: 质量门禁结果
-    needs: [changes, repo-rules, backend, workbench]
+    needs: [changes, repo-rules, backend, workbench, llm-proxy, bridges, plugins, infra]
     if: always()
     runs-on: ubuntu-latest
 

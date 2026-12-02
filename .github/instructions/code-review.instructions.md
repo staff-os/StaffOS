@@ -12,7 +12,9 @@ applyTo: "**"
 
 | 问题 | 兜底检查 |
 |------|----------|
-| Python 风格、未使用导入、危险调用 | `ruff check`（`services/backend/pyproject.toml`） |
+| Python 风格、未使用导入、危险调用 | `ruff check`（后端、llm-proxy、hermes 的 `pyproject.toml`，qwenpaw 的 `ruff.toml`） |
+| 插件 `dist` 未随源码重新构建 | 质量门禁 `plugins` job |
+| Shell、Dockerfile、workflow 新增 lint 问题；K8s 清单与 compose 无法解析 | `scripts/guards/lint_ratchet.py`、kubeconform、`docker compose config` |
 | 分层与模块边界 | `lint-imports`（同上，`[tool.importlinter]`） |
 | 路由层新增 SQL、测试新增 Mock、物理删除、`getattr`、`Any` | `scripts/guards/python_guard.py` |
 | 模型改了没出迁移 | `alembic/check_drift.py` |
