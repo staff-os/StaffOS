@@ -4,7 +4,6 @@
 未配置时绝不放行，以及内部头不泄漏给上游 provider。
 """
 
-import asyncio
 import json
 import os
 import sys

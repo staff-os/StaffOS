@@ -11,3 +11,33 @@ dependencies = [
     "asyncpg>=0.30.0",
     "pydantic-settings>=2.7.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# 与 services/backend 的 Ruff 配置保持一致，去掉后端专属的框架约定
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "I", "N", "W", "UP",
+    "B",
+    "S102", "S301", "S307", "S506",
+    "T201",
+    "G004",
+]
+ignore = [
+    "E501", "UP017", "UP042", "E702", "UP035", "UP041", "UP046", "N818",
+    "B904", "B905",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["T201"]

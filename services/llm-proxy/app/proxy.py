@@ -9,7 +9,7 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any, NamedTuple
-from urllib.parse import urlencode, urlparse, urlunparse, parse_qs
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 import httpx
 from fastapi import APIRouter, Request
@@ -26,7 +26,15 @@ from app.codex_cli import (
 )
 from app.config import settings
 from app.database import get_session
-from app.models import Instance, InstanceProviderConfig, LlmUsageLog, SystemLlmKey, UserLlmConfig, UserLlmKey, not_deleted
+from app.models import (
+    Instance,
+    InstanceProviderConfig,
+    LlmUsageLog,
+    SystemLlmKey,
+    UserLlmConfig,
+    UserLlmKey,
+    not_deleted,
+)
 
 logger = logging.getLogger(__name__)
 
