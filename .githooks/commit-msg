@@ -1,0 +1,11 @@
+#!/bin/sh
+# 提交信息检查：<type>(<scope>): <中文描述>，禁止 Co-authored-by。
+# 规则与 PR 检查共用 scripts/check_pr_metadata.py。可用 --no-verify 跳过，CI 仍会检查。
+
+root=$(git rev-parse --show-toplevel)
+PY=$(command -v python3 || command -v python || true)
+if [ -z "${PY}" ]; then
+  echo "commit-msg: 找不到 python，跳过提交信息检查" >&2
+  exit 0
+fi
+PYTHONUTF8=1 "${PY}" "${root}/scripts/check_pr_metadata.py" --message-file "$1"

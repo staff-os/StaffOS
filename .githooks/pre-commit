@@ -1,0 +1,100 @@
+#!/bin/sh
+# 提交前快检查：只看暂存文件、只做秒级检查、只检查不改文件。
+# 安装：scripts/setup-dev-hooks.sh。可用 git commit --no-verify 跳过，CI 是最终权威。
+# 设计见 docs/代码质量保障方案.md 5.2 节。
+
+set -u
+
+# merge / rebase / cherry-pick / revert 进行中：内容来自已检查过的提交，直接放行，交给 CI
+git_dir=$(git rev-parse --git-dir)
+for marker in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+  if [ -e "${git_dir}/${marker}" ]; then
+    exit 0
+  fi
+done
+
+root=$(git rev-parse --show-toplevel)
+cd "${root}" || exit 1
+
+staged=$(git -c core.quotepath=false diff --cached --name-only --diff-filter=ACMR)
+[ -n "${staged}" ] || exit 0
+
+PY=$(command -v python3 || command -v python || true)
+if [ -z "${PY}" ]; then
+  echo "pre-commit: 找不到 python，无法运行仓库规则检查" >&2
+  exit 1
+fi
+export PYTHONUTF8=1
+
+failed=""
+fail() {
+  failed="${failed}
+  - $1"
+}
+skip() {
+  echo "pre-commit: 跳过 $1" >&2
+}
+
+# 只取匹配正则的暂存文件，去掉前缀后输出（每行一个）
+pick() {
+  printf '%s\n' "${staged}" | grep -E "$1" | sed "s#^$2##"
+}
+
+# ---------- 必选：只依赖 Python ----------
+"${PY}" scripts/check_repo_rules.py || fail "仓库规则：python scripts/check_repo_rules.py"
+
+if printf '%s\n' "${staged}" | grep -Eq '\.py$'; then
+  "${PY}" scripts/guards/python_guard.py --staged || fail "增量守卫：python scripts/guards/python_guard.py --staged"
+fi
+
+# ---------- 可选：缺工具时提示后跳过 ----------
+
+# Ruff：每个组件用自己的配置和锁定的 ruff 版本
+for component in services/backend; do
+  files=$(pick "^${component}/.*\.py$" "${component}/")
+  [ -n "${files}" ] || continue
+  if ! command -v uv >/dev/null 2>&1; then
+    skip "${component} 的 ruff（未安装 uv）"
+    continue
+  fi
+  (cd "${component}" && printf '%s\n' "${files}" | tr '\n' '\0' | xargs -0 uv run --quiet --group dev ruff check) \
+    || fail "Ruff：cd ${component} && uv run ruff check <文件>"
+done
+
+# 工作台 ESLint：只查暂存的 .ts/.tsx，存量抑制见 eslint-suppressions.json
+files=$(pick '^services/workbench/.*\.(ts|tsx)$' 'services/workbench/')
+if [ -n "${files}" ]; then
+  if [ -x services/workbench/node_modules/.bin/eslint ]; then
+    (cd services/workbench && printf '%s\n' "${files}" | tr '\n' '\0' \
+      | xargs -0 node_modules/.bin/eslint --pass-on-unpruned-suppressions) \
+      || fail "ESLint：cd services/workbench && npm run lint"
+  else
+    skip "工作台 ESLint（services/workbench 未执行 npm install）"
+  fi
+fi
+
+# 密钥扫描：只扫暂存区
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner . >/dev/null 2>&1 \
+    || fail "密钥扫描：gitleaks git --pre-commit --staged --redact ."
+else
+  skip "密钥扫描（未安装 gitleaks）"
+fi
+
+# Shell：只报告错误级问题，与 CI 的增量检查互补
+files=$(pick '\.sh$' '')
+if [ -n "${files}" ]; then
+  if command -v shellcheck >/dev/null 2>&1; then
+    printf '%s\n' "${files}" | tr '\n' '\0' | xargs -0 shellcheck --severity=error \
+      || fail "shellcheck：shellcheck --severity=error <脚本>"
+  else
+    skip "shellcheck（未安装）"
+  fi
+fi
+
+if [ -n "${failed}" ]; then
+  echo "" >&2
+  echo "pre-commit 未通过，按下列命令修复后重新提交（确需跳过用 --no-verify，CI 仍会检查）：${failed}" >&2
+  exit 1
+fi
+exit 0

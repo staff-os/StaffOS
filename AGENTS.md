@@ -109,7 +109,7 @@ StaffOS/
 
 ### 规则与检查对照
 
-能由机器判定的规则都有 CI 兜底；「仅审查」的规则没有自动检查，由代码审查把关。增量检查只拦新增，存量见各自的基线文件。
+能由机器判定的规则都有 CI 兜底；「仅审查」的规则没有自动检查，由代码审查把关。增量检查只拦新增，存量见各自的基线文件。执行 `sh scripts/setup-dev-hooks.sh` 后，其中的秒级检查会在 `git commit` 时自动对暂存文件运行（`.githooks/`），CI 仍是最终权威。
 
 | 规则 | 兜底检查 |
 |------|----------|
@@ -120,7 +120,7 @@ StaffOS/
 | 禁止真人个人信息，占位用 `@example.com` | `check_repo_rules.py`（邮箱）；姓名、手机号仅审查 |
 | 除文档外禁止中文文件名 | `check_repo_rules.py` |
 | 公开仓库不得包含密钥与内部信息 | gitleaks（新增提交）；内部组织信息仅审查 |
-| PR 标题格式、禁止 `Co-authored-by` | `scripts/check_pr_metadata.py` |
+| 提交信息与 PR 标题格式、禁止 `Co-authored-by` | `scripts/check_pr_metadata.py`：PR 检查标题和全部提交，push `main` 检查推送区间；本地 `commit-msg` 钩子复用同一规则 |
 | 规则文档引用的路径必须存在 | `scripts/check_docs_consistency.py` |
 | Docker `--platform`、K8s `--context`、发版脚本手动执行、破坏性操作确认 | 仅审查（操作规范，不在代码中体现） |
 | 修改代码后同步同源逻辑副本、引擎行为需源码依据 | 仅审查（审查规范 D3.4、D5.3） |

@@ -31,6 +31,13 @@ npm install
 npm run dev
 ```
 
+### Git 钩子（建议，克隆后执行一次）
+
+```bash
+sh scripts/setup-dev-hooks.sh
+```
+
+安装后每次 `git commit` 会自动对暂存文件做秒级检查（仓库规则、增量守卫、Ruff、工作台 ESLint，以及装了 gitleaks、shellcheck 时的密钥与脚本检查），并检查提交信息格式。缺少的可选工具会提示后跳过。钩子只为更早发现问题，CI 才是最终权威；确需跳过可用 `git commit --no-verify`。
 
 ## 贡献流程
 
