@@ -1,0 +1,29 @@
+# 代码所有者：按审查规范的风险分级（.github/instructions/code-review.instructions.md 第 1 节）划分。
+# 配合分支保护的「需要 Code Owner 批准」，把 Tier 3「必须有维护者批准」变成强制。
+# 后出现的规则优先；有新的负责人或团队时，替换对应行的所有者即可。
+
+# ---------- Tier 2：模型与迁移、对外 API、引擎协议、镜像、部署形态 ----------
+/services/backend/app/models/            @staff-os
+/services/backend/alembic/               @staff-os
+/services/backend/app/api/external.py    @staff-os
+/bridges/                                @staff-os
+/plugins/                                @staff-os
+/artifacts/                              @staff-os
+/docker-compose.yml                      @staff-os
+/deploy/k8s/                             @staff-os
+
+# ---------- Tier 3：鉴权、密钥、计费、发版部署 ----------
+/services/backend/app/core/security.py       @staff-os
+/services/backend/app/core/deps.py           @staff-os
+/services/backend/app/core/api_key_auth.py   @staff-os
+/services/backend/app/api/auth.py            @staff-os
+/services/backend/app/api/llm_keys.py        @staff-os
+/services/backend/app/services/instance_gateway_token.py  @staff-os
+/services/llm-proxy/                         @staff-os
+/deploy/                                     @staff-os
+
+# ---------- 质量门禁本身：改检查等于改规则 ----------
+/.github/                                @staff-os
+/.githooks/                              @staff-os
+/scripts/guards/                         @staff-os
+/scripts/check_*.py                      @staff-os

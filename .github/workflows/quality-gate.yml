@@ -70,10 +70,25 @@ jobs:
       - name: 仓库规则（中文文件名 / emoji / 真人邮箱）
         run: python scripts/check_repo_rules.py
 
-      - name: 脚本自测（守卫 / 类型诊断对比）
+      - name: 脚本自测（守卫 / 类型诊断对比 / 提交信息）
         run: |
           python -m unittest discover -s scripts/guards -p "test_*.py"
           python -m unittest discover -s scripts -p "test_type_diff.py"
+          python -m unittest discover -s scripts -p "test_check_pr_metadata.py"
+
+      - name: 提交信息（仅 push；PR 由「PR 规范」workflow 检查）
+        if: github.event_name == 'push'
+        env:
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.event.after }}
+        run: |
+          # 有分支保护后直推会被拒，这一步主要防管理员绕过保护时带入 Co-authored-by
+          if git cat-file -e "${PUSH_BEFORE}^{commit}" 2>/dev/null; then
+            python scripts/check_pr_metadata.py --range "${PUSH_BEFORE}..${PUSH_AFTER}"
+          else
+            echo "找不到推送前的提交（首次推送或 force push），只检查最新提交"
+            python scripts/check_pr_metadata.py --range "${PUSH_AFTER}~1..${PUSH_AFTER}"
+          fi
 
       - name: 增量棘轮守卫（只拦新增，存量不阻塞）
         env:

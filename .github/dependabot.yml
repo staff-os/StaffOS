@@ -11,3 +11,58 @@ updates:
           - "*"
     commit-message:
       prefix: chore(deps)
+
+  # Python（uv.lock）。按生态每月一组；安全更新不受分组与频率限制，随时单独提出
+  - package-ecosystem: uv
+    directories:
+      - /services/backend
+      - /services/llm-proxy
+      - /bridges/hermes
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore(deps)
+
+  # qwenpaw bridge 只有 requirements.txt，运行时依赖由引擎镜像提供
+  - package-ecosystem: pip
+    directory: /bridges/qwenpaw
+    schedule:
+      interval: monthly
+    groups:
+      qwenpaw-bridge:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore(deps)
+
+  - package-ecosystem: npm
+    directory: /services/workbench
+    schedule:
+      interval: monthly
+    groups:
+      workbench:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore(deps)
+
+  # 基础镜像标签。openclaw-image 的 FROM 用了 ARG，Dependabot 无法解析，引擎版本由 check-runtime-updates 负责
+  - package-ecosystem: docker
+    directories:
+      - /services/backend
+      - /services/llm-proxy
+      - /services/workbench
+      - /artifacts/hermes-image
+      - /artifacts/qwenpaw-image
+    schedule:
+      interval: monthly
+    groups:
+      docker:
+        patterns:
+          - "*"
+    commit-message:
+      prefix: chore(deps)
